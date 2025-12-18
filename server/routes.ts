@@ -1,16 +1,15 @@
-import type { Express, Request } from "express";
+import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema } from "@shared/schema";
+import { insertUserSchema, insertConfigSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
-import { Session } from "express-session";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
   // Sign up route
-  app.post("/api/auth/signup", async (req: Request, res: any) => {
+  app.post("/api/auth/signup", async (req: any, res: any) => {
     try {
       const parsed = insertUserSchema.safeParse(req.body);
       
@@ -18,7 +17,6 @@ export async function registerRoutes(
         return res.status(400).json({ error: "Invalid input" });
       }
 
-      // Check if user exists
       const existingUser = await storage.getUserByUsername(parsed.data.username);
       if (existingUser) {
         return res.status(409).json({ error: "Username already exists" });
@@ -29,18 +27,15 @@ export async function registerRoutes(
         return res.status(409).json({ error: "Email already exists" });
       }
 
-      // Hash password
       const hashedPassword = await bcrypt.hash(parsed.data.password, 10);
 
-      // Create user
       const user = await storage.createUser({
         ...parsed.data,
         password: hashedPassword,
       });
 
-      // Set session
       if (req.session) {
-        (req.session as any).userId = user.id;
+        req.session.userId = user.id;
       }
 
       return res.status(201).json({ 
@@ -49,6 +44,8 @@ export async function registerRoutes(
           username: user.username,
           email: user.email,
           role: user.role,
+          subscription: user.subscription,
+          subscriptionEnd: user.subscriptionEnd,
         } 
       });
     } catch (error) {
@@ -58,7 +55,7 @@ export async function registerRoutes(
   });
 
   // Sign in route
-  app.post("/api/auth/signin", async (req: Request, res: any) => {
+  app.post("/api/auth/signin", async (req: any, res: any) => {
     try {
       const { username, password } = req.body;
 
@@ -76,9 +73,8 @@ export async function registerRoutes(
         return res.status(401).json({ error: "Invalid credentials" });
       }
 
-      // Set session
       if (req.session) {
-        (req.session as any).userId = user.id;
+        req.session.userId = user.id;
       }
 
       return res.json({ 
@@ -87,6 +83,8 @@ export async function registerRoutes(
           username: user.username,
           email: user.email,
           role: user.role,
+          subscription: user.subscription,
+          subscriptionEnd: user.subscriptionEnd,
         } 
       });
     } catch (error) {
@@ -96,9 +94,9 @@ export async function registerRoutes(
   });
 
   // Get profile route
-  app.get("/api/auth/me", async (req: Request, res: any) => {
+  app.get("/api/auth/me", async (req: any, res: any) => {
     try {
-      const userId = req.session ? (req.session as any).userId : null;
+      const userId = req.session?.userId;
       
       if (!userId) {
         return res.status(401).json({ error: "Not authenticated" });
@@ -115,6 +113,8 @@ export async function registerRoutes(
           username: user.username,
           email: user.email,
           role: user.role,
+          subscription: user.subscription,
+          subscriptionEnd: user.subscriptionEnd,
         } 
       });
     } catch (error) {
@@ -124,7 +124,7 @@ export async function registerRoutes(
   });
 
   // Logout route
-  app.post("/api/auth/logout", (req: Request, res: any) => {
+  app.post("/api/auth/logout", (req: any, res: any) => {
     if (!req.session) {
       return res.json({ message: "Logged out" });
     }
@@ -134,6 +134,63 @@ export async function registerRoutes(
       }
       return res.json({ message: "Logged out" });
     });
+  });
+
+  // Get user configs
+  app.get("/api/configs", async (req: any, res: any) => {
+    try {
+      const userId = req.session?.userId;
+      if (!userId) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
+
+      const userConfigs = await storage.getConfigsByUserId(userId);
+      return res.json({ configs: userConfigs });
+    } catch (error) {
+      console.error("Get configs error:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Upload config
+  app.post("/api/configs", async (req: any, res: any) => {
+    try {
+      const userId = req.session?.userId;
+      if (!userId) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
+
+      const parsed = insertConfigSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Invalid config data" });
+      }
+
+      const config = await storage.createConfig(userId, parsed.data);
+      return res.status(201).json({ config });
+    } catch (error) {
+      console.error("Create config error:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Delete config
+  app.delete("/api/configs/:id", async (req: any, res: any) => {
+    try {
+      const userId = req.session?.userId;
+      if (!userId) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
+
+      const deleted = await storage.deleteConfig(req.params.id, userId);
+      if (!deleted) {
+        return res.status(404).json({ error: "Config not found" });
+      }
+
+      return res.json({ message: "Config deleted" });
+    } catch (error) {
+      console.error("Delete config error:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
   });
 
   return httpServer;

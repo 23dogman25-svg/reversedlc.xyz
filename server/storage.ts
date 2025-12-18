@@ -1,4 +1,4 @@
-import { type User, type InsertUser, users } from "@shared/schema";
+import { type User, type InsertUser, type Config, type InsertConfig, users, configs } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
@@ -14,6 +14,9 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  getConfigsByUserId(userId: string): Promise<Config[]>;
+  createConfig(userId: string, config: InsertConfig): Promise<Config>;
+  deleteConfig(id: string, userId: string): Promise<boolean>;
 }
 
 export class PostgresStorage implements IStorage {
@@ -35,6 +38,23 @@ export class PostgresStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const result = await db.insert(users).values(insertUser).returning();
     return result[0];
+  }
+
+  async getConfigsByUserId(userId: string): Promise<Config[]> {
+    return await db.select().from(configs).where(eq(configs.userId, userId));
+  }
+
+  async createConfig(userId: string, config: InsertConfig): Promise<Config> {
+    const result = await db.insert(configs).values({
+      ...config,
+      userId,
+    }).returning();
+    return result[0];
+  }
+
+  async deleteConfig(id: string, userId: string): Promise<boolean> {
+    const result = await db.delete(configs).where(eq(configs.id, id)).returning();
+    return result.length > 0;
   }
 }
 

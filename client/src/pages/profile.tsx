@@ -1,9 +1,29 @@
 import Header from "@/components/Header";
-import { useEffect, useState } from "react";
-import { User, LogOut, Terminal, Key, Shield, Clock, Download, Edit, Trash2, MoreHorizontal } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+import { User, LogOut, Key, Clock, Download, MoreHorizontal, Upload, Trash2, Terminal } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+interface ConfigType {
+  id: string;
+  name: string;
+  data: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+const subscriptionLabels: Record<string, string> = {
+  none: "Нет подписки",
+  "30days": "30 дней",
+  "180days": "180 дней",
+  lifetime: "Навсегда",
+};
 
 export default function Profile() {
   const [user, setUser] = useState<any>(null);
+  const [configs, setConfigs] = useState<ConfigType[]>([]);
+  const [loading, setLoading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     const userData = localStorage.getItem('currentUser');
@@ -12,7 +32,20 @@ export default function Profile() {
       return;
     }
     setUser(JSON.parse(userData));
+    loadConfigs();
   }, []);
+
+  const loadConfigs = async () => {
+    try {
+      const response = await fetch('/api/configs', { credentials: 'include' });
+      if (response.ok) {
+        const data = await response.json();
+        setConfigs(data.configs || []);
+      }
+    } catch (err) {
+      console.error('Load configs error:', err);
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -26,7 +59,68 @@ export default function Profile() {
     localStorage.removeItem('isLoggedIn');
     localStorage.removeItem('currentUser');
     window.location.href = '/';
-  }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setLoading(true);
+    try {
+      const content = await file.text();
+      const response = await fetch('/api/configs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          name: file.name.replace(/\.[^.]+$/, ''),
+          data: content,
+        }),
+      });
+
+      if (response.ok) {
+        toast({ title: "Успех", description: "Конфиг загружен!" });
+        loadConfigs();
+      } else {
+        toast({ title: "Ошибка", description: "Не удалось загрузить конфиг", variant: "destructive" });
+      }
+    } catch (err) {
+      console.error('Upload error:', err);
+      toast({ title: "Ошибка", description: "Ошибка загрузки", variant: "destructive" });
+    }
+    setLoading(false);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const handleDownloadConfig = (config: ConfigType) => {
+    const blob = new Blob([config.data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${config.name}.cfg`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDeleteConfig = async (configId: string) => {
+    try {
+      const response = await fetch(`/api/configs/${configId}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      if (response.ok) {
+        toast({ title: "Удалено", description: "Конфиг удалён" });
+        loadConfigs();
+      }
+    } catch (err) {
+      console.error('Delete error:', err);
+    }
+  };
+
+  const formatDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
 
   if (!user) return null;
 
@@ -37,16 +131,13 @@ export default function Profile() {
       <main className="flex-1 flex items-center justify-center p-4 pt-28 pb-10">
         <div className="w-full max-w-4xl flex flex-col gap-6 animate-in-up">
           
-          {/* Main Profile Card */}
           <div className="glass-panel p-8">
             <div className="flex flex-col md:flex-row items-center justify-between gap-8">
               
-              {/* User Info */}
               <div className="flex items-center gap-6">
                 <div className="relative">
-                  <img src="/img/logo.jpg" className="w-24 h-24 rounded-full object-cover ring-4 ring-white/5" />
-                  <div className="absolute bottom-0 right-0 p-1.5 bg-white/10 backdrop-blur-md rounded-full border border-white/20">
-                    <User className="w-4 h-4 text-white" />
+                  <div className="w-24 h-24 rounded-full bg-gradient-to-br from-white/10 to-white/5 flex items-center justify-center ring-4 ring-white/5">
+                    <User className="w-10 h-10 text-white/50" />
                   </div>
                 </div>
                 
@@ -60,24 +151,20 @@ export default function Profile() {
                 </div>
               </div>
 
-              {/* Action Button */}
               <button onClick={handleLogout} className="glass-button !bg-red-500/10 hover:!bg-red-500/20 !border-red-500/20 text-red-200">
                 <LogOut className="w-4 h-4" />
                 Выход
               </button>
             </div>
 
-            {/* Divider */}
             <div className="h-px bg-white/10 my-8"></div>
 
-            {/* Quick Actions */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <ActionButton icon={<Download />} label="Download Loader" />
-              <ActionButton icon={<Key />} label="Activate Key" />
-              <ActionButton icon={<Clock />} label="Extend Sub" />
+              <ActionButton icon={<Download />} label="Скачать лоадер" />
+              <ActionButton icon={<Key />} label="Активировать ключ" />
+              <ActionButton icon={<Clock />} label="Продлить подписку" />
             </div>
 
-            {/* Stats Row */}
             <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-black/20 rounded-2xl p-4 flex justify-between items-center border border-white/5">
                 <span className="text-white/50">Роль</span>
@@ -87,42 +174,74 @@ export default function Profile() {
               </div>
               <div className="bg-black/20 rounded-2xl p-4 flex justify-between items-center border border-white/5">
                 <span className="text-white/50">Подписка</span>
-                <span className="text-green-400 font-medium">Lifetime</span>
+                <span className={`font-medium ${user.subscription === 'none' ? 'text-white/40' : 'text-green-400'}`}>
+                  {subscriptionLabels[user.subscription] || user.subscription}
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Configs Table */}
           <div className="glass-panel p-8">
             <div className="flex justify-between items-center mb-6">
-               <h2 className="text-2xl font-bold">My Configs</h2>
-               <button className="text-sm px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors">
-                 New Config
-               </button>
+              <h2 className="text-2xl font-bold">Мои конфиги</h2>
+              <label className="text-sm px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors cursor-pointer flex items-center gap-2">
+                <Upload className="w-4 h-4" />
+                Загрузить
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".cfg,.json,.txt"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                  disabled={loading}
+                />
+              </label>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b border-white/10 text-white/40 text-sm uppercase tracking-wider">
-                    <th className="pb-4 font-medium pl-2">Name</th>
-                    <th className="pb-4 font-medium">Last Updated</th>
-                    <th className="pb-4 font-medium text-right pr-2">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5">
-                  <ConfigRow name="Legit Settings v2" date="Today, 10:42 AM" />
-                  <ConfigRow name="HvH Public" date="Yesterday" />
-                  <ConfigRow name="Test Config 1" date="Oct 24, 2023" />
-                </tbody>
-              </table>
-            </div>
-            
-            {/* Empty State (Hidden by default since we show rows) */}
-            {/* <div className="py-12 text-center text-white/30">
-              <Terminal className="w-12 h-12 mx-auto mb-4 opacity-50" />
-              <p>No configs found. Create one in the client.</p>
-            </div> */}
+            {configs.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr className="border-b border-white/10 text-white/40 text-sm uppercase tracking-wider">
+                      <th className="pb-4 font-medium pl-2">Название</th>
+                      <th className="pb-4 font-medium">Дата</th>
+                      <th className="pb-4 font-medium text-right pr-2">Действия</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/5">
+                    {configs.map((config) => (
+                      <tr key={config.id} className="data-item-hover group">
+                        <td className="py-4 pl-2 font-medium">{config.name}</td>
+                        <td className="py-4 text-white/50">{formatDate(config.createdAt)}</td>
+                        <td className="py-4 text-right pr-2">
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              onClick={() => handleDownloadConfig(config)}
+                              className="p-2 hover:bg-white/10 rounded-full transition-colors text-white/50 hover:text-white"
+                              title="Скачать"
+                            >
+                              <Download className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteConfig(config.id)}
+                              className="p-2 hover:bg-red-500/20 rounded-full transition-colors text-white/50 hover:text-red-300"
+                              title="Удалить"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="py-12 text-center text-white/30">
+                <Terminal className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                <p>Нет конфигов. Загрузи свой первый конфиг!</p>
+              </div>
+            )}
           </div>
 
         </div>
@@ -137,19 +256,5 @@ function ActionButton({ icon, label }: { icon: any, label: string }) {
       <div className="p-2 rounded-full bg-white/5 group-hover:scale-110 transition-transform">{icon}</div>
       <span className="font-medium">{label}</span>
     </button>
-  )
-}
-
-function ConfigRow({ name, date }: { name: string, date: string }) {
-  return (
-    <tr className="data-item-hover group">
-      <td className="py-4 pl-2 font-medium">{name}</td>
-      <td className="py-4 text-white/50">{date}</td>
-      <td className="py-4 text-right pr-2">
-        <button className="p-2 hover:bg-white/10 rounded-full transition-colors text-white/50 hover:text-white">
-          <MoreHorizontal className="w-5 h-5" />
-        </button>
-      </td>
-    </tr>
   )
 }
