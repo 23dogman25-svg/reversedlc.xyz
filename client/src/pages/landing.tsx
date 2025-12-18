@@ -1,99 +1,85 @@
-import { useState } from 'react';
-import { Link } from 'wouter';
-import { Lock, ArrowRight } from 'lucide-react';
+import Header from "@/components/Header";
+import { Link } from "wouter";
+import { ArrowRight, Zap, Shield, Globe, Cpu } from "lucide-react";
 
 export default function Landing() {
-  const [isHovering, setIsHovering] = useState(false);
-
   return (
-    <div className="min-h-screen w-full flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-4xl">
-        {/* Hero Section */}
-        <div className="text-center mb-12 animate-in-up" style={{ animationDelay: '0.1s' }}>
-          <div className="flex items-center justify-center mb-6 gap-2">
-            <Lock className="w-8 h-8 text-gray-300" strokeWidth={1.5} />
-            <h1 className="text-5xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-white to-gray-400">
-              Glassmorphic Auth
-            </h1>
+    <div className="min-h-screen w-full text-white">
+      <Header />
+
+      {/* Hero Section */}
+      <main className="pt-32 pb-20 px-6 md:px-12 flex flex-col items-center justify-center min-h-screen text-center relative overflow-hidden">
+        
+        {/* Decorative Glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-white/5 blur-[120px] rounded-full pointer-events-none"></div>
+
+        <div className="relative z-10 max-w-5xl mx-auto">
+          <div className="animate-in-up delay-100 flex justify-center mb-6">
+             <div className="glass-panel px-6 py-2 rounded-full flex items-center gap-2">
+               <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+               <span className="text-sm font-medium tracking-wide text-white/90">Status: Undetected</span>
+             </div>
           </div>
-          <p className="text-gray-400 text-lg md:text-xl mb-8 max-w-2xl mx-auto leading-relaxed">
-            Experience the future of authentication with premium glassmorphism design. 
-            Secure, elegant, and built for the modern web.
+
+          <h1 className="animate-in-up delay-200 text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight mb-8 leading-[1.1]">
+            <span className="block text-white/40 text-4xl md:text-5xl mb-2 font-medium">Welcome to</span>
+            <span className="bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-white/40 drop-shadow-2xl">
+              Reverse DLC
+            </span>
+          </h1>
+
+          <p className="animate-in-up delay-300 text-lg md:text-2xl text-white/60 max-w-2xl mx-auto mb-12 leading-relaxed">
+            Enhance your gameplay with unique, adaptive features. 
+            Premium software designed for performance and security.
           </p>
+
+          <div className="animate-in-up delay-300 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link href="/purchase">
+              <a className="glass-button !text-lg !px-10 !py-4 w-full sm:w-auto group">
+                Get Started 
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform"/>
+              </a>
+            </Link>
+            <a href="https://discord.gg/EfN3eydXBR" target="_blank" className="px-10 py-4 rounded-full text-white/70 hover:text-white hover:bg-white/5 transition-all w-full sm:w-auto">
+              Join Discord
+            </a>
+          </div>
         </div>
 
-        {/* CTA Cards Grid */}
-        <div className="grid md:grid-cols-2 gap-6 mb-12">
-          {/* Sign Up Card */}
-          <Link href="/signup" asChild>
-            <button
-              className="glass glass-transition group overflow-hidden relative rounded-2xl p-8 cursor-pointer"
-              onMouseEnter={() => setIsHovering(true)}
-              onMouseLeave={() => setIsHovering(false)}
-              data-testid="link-signup"
-            >
-              <div className="absolute inset-0 bg-gradient-to-br from-white/0 via-white/5 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              <div className="relative z-10">
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h2 className="text-2xl font-semibold text-white mb-2">Create Account</h2>
-                    <p className="text-gray-400 text-sm">Join our community with a new account</p>
-                  </div>
-                  <ArrowRight className="w-6 h-6 text-gray-400 group-hover:translate-x-1 transition-transform" strokeWidth={1.5} />
-                </div>
-                <div className="flex gap-2 mt-6">
-                  <div className="w-2 h-2 rounded-full bg-white/40 group-hover:bg-white/60 transition-colors" />
-                  <div className="w-2 h-2 rounded-full bg-white/20 group-hover:bg-white/40 transition-colors" />
-                  <div className="w-2 h-2 rounded-full bg-white/10 group-hover:bg-white/20 transition-colors" />
-                </div>
-              </div>
-            </button>
-          </Link>
-
-          {/* Sign In Card */}
-          <Link href="/signin" asChild>
-            <button
-              className="glass glass-transition group overflow-hidden relative rounded-2xl p-8 cursor-pointer"
-              data-testid="link-signin"
-            >
-              <div className="absolute inset-0 bg-gradient-to-br from-white/0 via-white/5 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              <div className="relative z-10">
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h2 className="text-2xl font-semibold text-white mb-2">Sign In</h2>
-                    <p className="text-gray-400 text-sm">Access your existing account</p>
-                  </div>
-                  <ArrowRight className="w-6 h-6 text-gray-400 group-hover:translate-x-1 transition-transform" strokeWidth={1.5} />
-                </div>
-                <div className="flex gap-2 mt-6">
-                  <div className="w-2 h-2 rounded-full bg-white/40 group-hover:bg-white/60 transition-colors" />
-                  <div className="w-2 h-2 rounded-full bg-white/20 group-hover:bg-white/40 transition-colors" />
-                  <div className="w-2 h-2 rounded-full bg-white/10 group-hover:bg-white/20 transition-colors" />
-                </div>
-              </div>
-            </button>
-          </Link>
+        {/* Feature Grid */}
+        <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto mt-32 w-full px-4">
+          <FeatureCard 
+            icon={<Cpu className="w-8 h-8 text-white" />}
+            title="High Performance"
+            description="Optimized for minimal impact on your system resources while delivering maximum power."
+            delay="delay-100"
+          />
+          <FeatureCard 
+            icon={<Shield className="w-8 h-8 text-white" />}
+            title="Secure & Safe"
+            description="Advanced protection systems ensure your account remains safe while you play."
+            delay="delay-200"
+          />
+          <FeatureCard 
+            icon={<Globe className="w-8 h-8 text-white" />}
+            title="Cloud Configs"
+            description="Save and sync your settings across devices instantly with our cloud infrastructure."
+            delay="delay-300"
+          />
         </div>
-
-        {/* Features Grid */}
-        <div className="grid md:grid-cols-3 gap-4 mb-8">
-          {['Premium Design', 'Glass Effect', 'Modern UI'].map((feature, idx) => (
-            <div
-              key={feature}
-              className="glass glass-sm rounded-xl p-4 text-center"
-              style={{ animationDelay: `${0.2 + idx * 0.1}s` }}
-            >
-              <p className="text-gray-300 text-sm font-medium">{feature}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Footer Info */}
-        <div className="text-center text-gray-500 text-sm">
-          <p>Premium glassmorphism authentication system</p>
-          <p className="mt-1">Built with React, Tailwind CSS & modern design principles</p>
-        </div>
-      </div>
+      </main>
     </div>
   );
+}
+
+function FeatureCard({ icon, title, description, delay }: { icon: any, title: string, description: string, delay: string }) {
+  return (
+    <div className={`glass-panel p-8 text-left hover:bg-white/[0.08] transition-colors ${delay} animate-in-up`}>
+      <div className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center mb-6 border border-white/5">
+        {icon}
+      </div>
+      <h3 className="text-2xl font-bold mb-3">{title}</h3>
+      <p className="text-white/50 leading-relaxed">{description}</p>
+    </div>
+  )
 }
