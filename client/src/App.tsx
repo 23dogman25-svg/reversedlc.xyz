@@ -8,6 +8,8 @@ import Landing from "@/pages/landing";
 import SignUp from "@/pages/signup";
 import SignIn from "@/pages/signin";
 import Profile from "@/pages/profile";
+import FAQ from "@/pages/faq";
+import Purchase from "@/pages/purchase";
 
 function Router() {
   return (
@@ -16,6 +18,8 @@ function Router() {
       <Route path="/signup" component={SignUp} />
       <Route path="/signin" component={SignIn} />
       <Route path="/profile" component={Profile} />
+      <Route path="/faq" component={FAQ} />
+      <Route path="/purchase" component={Purchase} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>
