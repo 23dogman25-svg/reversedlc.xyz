@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+    <link rel="dns-prefetch" href="https://unpkg.com">
+    <link rel="preload" href="img/logo.png" as="image" fetchpriority="high">
+
+    <link rel="stylesheet" href="css/main/purchase.css" data-critical>
+    <link rel="stylesheet" href="css/header.css" data-critical>
+    <link rel="stylesheet" href="css/footer.css" data-async data-original-media="all" media="print" onload="this.onload=null;this.media='all'">
+
+    <script defer src="js/performance.js"></script>
+    <script defer src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+    
+    <script defer src="js/auth.js"></script>
+    <script defer src="js/header.js"></script>
+
+    <title>Rockstar 2.0</title>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <a href="/" class="logo-text">
+                <img src="img/logo.png" alt="" data-lazy="false" fetchpriority="high">Rockstar
+            </a>
+        </div>
+
+        <ul>
+            <li><a href="/">Главная</a></li>
+            <li><a href="/purchase">Покупка</a></li>
+            <li><a href="/faq">FAQ</a></li>
+        </ul>
+
+        <div class="header-actions">
+            <button onclick="location.href='/signup'" class="button">Регистрация</button>
+            <button class="open-ul"><i class="ph-bold ph-list"></i></button>
+        </div>
+    </header>
+
+    <main>
+        <section class="main-sect">
+            <div class="container">
+                <div class="product">
+                    <img src="/img/products/30days.png" alt="">
+                    <div class="text">
+                        <h2>Подписка на 30 дней</h2>
+                        <p>Цена: 249₽</p>
+                    </div>
+                    <button class="buy">Приобрести</button>
+                </div>
+                <div class="product">
+                    <img src="/img/products/180days.png" alt="">
+                    <div class="text">
+                        <h2>Подписка на 180 дней</h2>
+                        <p>Цена: 599₽</p>
+                    </div>
+                    <button class="buy">Приобрести</button>
+                </div>
+                <div class="product">
+                    <img src="/img/products/365days.png" alt="">
+                    <div class="text">
+                        <h2>Подписка на 365 дней</h2>
+                        <p>Цена: 699₽</p>
+                    </div>
+                    <button class="buy">Приобрести</button>
+                </div>
+                <div class="product">
+                    <img src="/img/products/hwid.png" alt="">
+                    <div class="text">
+                        <h2>Сброс хвида</h2>
+                        <p>Цена: 99₽</p>
+                    </div>
+                    <button class="buy">Приобрести</button>
+                </div>
+            </div>
+        </section>
+        <div class="popup-overlay" id="popup-overlay" style="display:none;">
+            <div class="popup">
+                <button class="popup-close" id="popup-close"></button>
+                <div class="popup-content">
+                    <div class="other">
+                        <img src="" alt="Товар" class="popup-img" id="popup-img">
+                        <div class="text">
+                            <h2 class="popup-title" id="popup-title"></h2>
+                            <p class="popup-price" id="popup-price"></p>
+                        </div>
+                    </div>
+                    <div class="popup-info">
+                        <div class="wrapper">
+                            <input type="text" class="promo-input" placeholder="Промокод">
+                        </div>
+                        <div class="custom-select-wrapper">
+                            <div class="custom-select" id="custom-select">
+                                <span class="selected">Выберите способ оплаты</span>
+                                <ul class="select-options">
+                                    <li>Банковская карта</li>
+                                    <li>ЮMoney</li>
+                                    <li>QIWI</li>
+                                    <li>Криптовалюта</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <button class="popup-buy" id="popup-buy-btn">Оплатить</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Rockstar</h3>
+                    <p>placement for rights <br> & something else</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Платформа</h3>
+                    <ul>
+                        <li><a href="/">Главная</a></li>
+                        <li><a href="/purchase">Покупка</a></li>
+                        <li><a href="/faq">FAQ</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Аккаунт</h3>
+                    <ul>
+                        <li><a href="/signin">Вход</a></li>
+                        <li><a href="/signup">Регистрация</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Контакты</h3>
+                    <ul>
+                        <li><a href="https://t.me/rockclient">Телеграм</a></li>
+                        <li><a href="https://discord.gg/HstudsDCkH">Дискорд</a></li>
+                        <li><a href="https://vk.com/rockstarclient">ВКонтакте</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Соглашения</h3>
+                    <ul> 
+                        <li><a href="#">Лицензионное соглашение</a></li>
+                    </ul>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            function checkAuth() {
+                const token = localStorage.getItem('jwtToken');
+                if (!token) {
+                    return false;
+                }
+                return true;
+            }
+
+            function redirectToSignin() {
+                window.location.href = '/signin';
+            }
+
+            const popupOverlay = document.getElementById('popup-overlay');
+            if (!popupOverlay) {
+                console.error('Popup overlay not found');
+                return;
+            }
+
+            const popup = popupOverlay.querySelector('.popup');
+            if (!popup) {
+                console.error('Popup not found');
+                return;
+            }
+
+            function closePopup() {
+                popupOverlay.classList.add('closing');
+                
+                setTimeout(() => {
+                    popupOverlay.style.display = 'none';
+                    popupOverlay.classList.remove('closing');
+                }, 380);
+            }
+
+            document.querySelectorAll('.buy').forEach((btn) => {
+                btn.addEventListener('click', function() {
+                    if (!checkAuth()) {
+                        redirectToSignin();
+                        return;
+                    }
+                    
+                    const card = btn.closest('.product');
+                    if (!card) {
+                        console.error('Product card not found');
+                        return;
+                    }
+
+                    const img = card.querySelector('img');
+                    const title = card.querySelector('h2');
+                    const price = card.querySelector('p');
+
+                    const popupImg = document.getElementById('popup-img');
+                    const popupTitle = document.getElementById('popup-title');
+                    const popupPrice = document.getElementById('popup-price');
+
+                    if (popupImg && img) popupImg.src = img.src;
+                    if (popupTitle && title) popupTitle.textContent = title.textContent;
+                    if (popupPrice && price) popupPrice.textContent = price.textContent;
+                    
+                    popupOverlay.style.display = 'flex';
+                });
+            });
+
+            const popupClose = document.getElementById('popup-close');
+            if (popupClose) {
+                popupClose.onclick = closePopup;
+            }
+
+            popupOverlay.addEventListener('mousedown', function(e) {
+                if (e.target === this) {
+                    closePopup();
+                }
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === "Escape" && popupOverlay.style.display === 'flex') {
+                    closePopup();
+                }
+            });
+
+            const customSelect = document.getElementById('custom-select');
+            if (customSelect) {
+                const selected = customSelect.querySelector('.selected');
+                const options = customSelect.querySelector('.select-options');
+
+                if (selected && options) {
+                    customSelect.addEventListener('click', function(e) {
+                        customSelect.classList.toggle('open');
+                    });
+
+                    options.querySelectorAll('li').forEach(option => {
+                        option.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            selected.textContent = option.textContent;
+                            customSelect.classList.remove('open');
+                        });
+                    });
+
+                    document.addEventListener('click', function(e) {
+                        if (!customSelect.contains(e.target)) {
+                            customSelect.classList.remove('open');
+                        }
+                    });
+                }
+            }
+
+            const popupBuyBtn = document.getElementById('popup-buy-btn');
+            if (popupBuyBtn) {
+                popupBuyBtn.addEventListener('click', function() {
+                    if (!checkAuth()) {
+                        redirectToSignin();
+                        return;
+                    }
+                    
+                    alert('Функция оплаты в разработке');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
