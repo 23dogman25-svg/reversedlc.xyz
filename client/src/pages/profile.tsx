@@ -7,14 +7,22 @@ export default function Profile() {
 
   useEffect(() => {
     const userData = localStorage.getItem('currentUser');
-    if (userData) {
-      setUser(JSON.parse(userData));
-    } else {
+    if (!userData) {
       window.location.href = '/signin';
+      return;
     }
+    setUser(JSON.parse(userData));
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch (err) {
+      console.error('Logout error:', err);
+    }
     localStorage.removeItem('isLoggedIn');
     localStorage.removeItem('currentUser');
     window.location.href = '/';
@@ -43,9 +51,9 @@ export default function Profile() {
                 </div>
                 
                 <div className="text-center md:text-left">
-                  <h1 className="text-3xl font-bold mb-1">{user.fullName}</h1>
+                  <h1 className="text-3xl font-bold mb-1">{user.username}</h1>
                   <div className="flex items-center gap-2 justify-center md:justify-start text-white/50 text-sm">
-                    <span className="px-2 py-0.5 rounded bg-white/10 border border-white/5 text-white/80 font-medium">UID: 1337</span>
+                    <span className="px-2 py-0.5 rounded bg-white/10 border border-white/5 text-white/80 font-medium">UID: {user.id?.slice(0, 8)}</span>
                     <span>•</span>
                     <span>{user.email}</span>
                   </div>
@@ -55,7 +63,7 @@ export default function Profile() {
               {/* Action Button */}
               <button onClick={handleLogout} className="glass-button !bg-red-500/10 hover:!bg-red-500/20 !border-red-500/20 text-red-200">
                 <LogOut className="w-4 h-4" />
-                Sign Out
+                Выход
               </button>
             </div>
 
@@ -72,11 +80,13 @@ export default function Profile() {
             {/* Stats Row */}
             <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-black/20 rounded-2xl p-4 flex justify-between items-center border border-white/5">
-                <span className="text-white/50">Role</span>
-                <span className="px-3 py-1 rounded bg-red-500/20 text-red-300 text-sm font-bold border border-red-500/20">Administrator</span>
+                <span className="text-white/50">Роль</span>
+                <span className={`px-3 py-1 rounded text-sm font-bold border ${user.role === 'admin' ? 'bg-red-500/20 text-red-300 border-red-500/20' : 'bg-blue-500/20 text-blue-300 border-blue-500/20'}`}>
+                  {user.role === 'admin' ? 'Администратор' : 'Пользователь'}
+                </span>
               </div>
               <div className="bg-black/20 rounded-2xl p-4 flex justify-between items-center border border-white/5">
-                <span className="text-white/50">Subscription</span>
+                <span className="text-white/50">Подписка</span>
                 <span className="text-green-400 font-medium">Lifetime</span>
               </div>
             </div>
