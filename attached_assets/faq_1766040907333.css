@@ -1,0 +1,111 @@
+@import url('https://v1.fontapi.ir/css/SFProDisplay');
+
+* {
+    margin: 0;
+    padding: 0;
+    text-decoration: none;
+    box-sizing: border-box;
+    list-style: none;
+    scroll-behavior: smooth;
+    font-family: SF Pro Display, sans-serif;
+}
+
+:root {
+    --text-color: rgba(255, 255, 255, 0.9);
+    --text-other-color: rgba(255, 255, 255, 0.7);
+    --text-desc: rgb(154, 154, 154);
+    --text-desc-on: rgb(185, 185, 185, 0.9);
+}
+
+body {
+    background: #000;
+    background-image: url(/img/Фон-af758871bfabdecd1cdd5a1bac97f962.svg);
+    background-repeat: no-repeat;
+    background-position: center top;
+    background-size: cover;
+    min-height: 100vh;
+}
+
+main {
+    padding: 197px 20%;
+    padding-bottom: 0;
+    overflow-x: hidden;
+}
+
+.faq {
+    height: 100vh;
+}
+
+.faq h1 {
+    padding: 26px;
+    padding-bottom: 12px;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--text-color);
+}
+
+.faq p {
+    padding: 18px 26px;
+    padding-bottom: 22px;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--text-desc-on);
+}
+
+.question {
+    border-bottom: 1px solid rgb(255, 255, 255, 0.06);
+    width: 100%;
+}
+
+.faq-box {
+    position: relative;
+    border-radius: 35px;
+    background: rgb(20, 20, 20, 0.20);
+    border: none;
+    backdrop-filter: blur(37.5px);
+    overflow: hidden;
+    font-size: 22px;
+    font-weight: 400;
+    vertical-align: middle;
+    align-items: center;
+    color: var(--text-color);
+    box-shadow: 4px 7px 13.5px rgb(0, 0, 0, 0.15);
+    margin-bottom: 10px;
+}
+
+.faq-box::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 35px;
+    padding: 1px;
+    background: linear-gradient(149deg, #fff -10%, #fff -60%, rgba(255, 255, 255, 0.06) 20%, rgba(255, 255, 255, 0.06) 80%, #fff 130%, #fff 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+@keyframes faq-box-appear {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.faq-box {
+    opacity: 0;
+}
+
+.is-visible .faq-box {
+    animation: faq-box-appear 0.6s cubic-bezier(0.45, 1.45, 0.49, 1.15) forwards;
+}
+
+.is-visible .faq-box:nth-child(1) { animation-delay: 0.1s; }
+.is-visible .faq-box:nth-child(2) { animation-delay: 0.2s; }
+.is-visible .faq-box:nth-child(3) { animation-delay: 0.3s; }
+.is-visible .faq-box:nth-child(4) { animation-delay: 0.4s; }
