@@ -132,7 +132,7 @@ function ActionButton({ icon, label }: { icon: any, label: string }) {
 
 function ConfigRow({ name, date }: { name: string, date: string }) {
   return (
-    <tr className="group hover:bg-white/[0.02] transition-colors">
+    <tr className="data-item-hover group">
       <td className="py-4 pl-2 font-medium">{name}</td>
       <td className="py-4 text-white/50">{date}</td>
       <td className="py-4 text-right pr-2">

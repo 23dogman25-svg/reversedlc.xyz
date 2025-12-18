@@ -84,8 +84,8 @@ export default function Purchase() {
               return (
                 <div
                   key={product.id}
-                  className={`glass-panel p-6 relative overflow-hidden transition-all hover:scale-[1.02] ${delay(idx)} animate-in-up
-                    ${product.highlighted ? 'ring-2 ring-white/30 bg-white/[0.08]' : 'hover:bg-white/[0.05]'}
+                  className={`glass-panel glow-hover p-6 relative overflow-hidden ${delay(idx)} animate-in-up
+                    ${product.highlighted ? 'ring-2 ring-white/30 bg-white/[0.08]' : ''}
                   `}
                 >
                   {product.highlighted && (

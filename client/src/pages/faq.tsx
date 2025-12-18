@@ -71,10 +71,10 @@ export default function FAQ() {
 
 function FAQItem({ question, answer, isOpen, onToggle, delay }: any) {
   return (
-    <div className={`glass-panel p-0 overflow-hidden transition-all ${delay} animate-in-up`}>
+    <div className={`glass-panel glow-hover p-0 overflow-hidden ${delay} animate-in-up`}>
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between p-6 hover:bg-white/[0.03] transition-colors"
+        className="w-full flex items-center justify-between p-6 transition-colors"
       >
         <h3 className="text-lg font-semibold text-left text-white">{question}</h3>
         <ChevronDown
