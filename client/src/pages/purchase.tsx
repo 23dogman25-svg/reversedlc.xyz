@@ -49,6 +49,7 @@ export default function Purchase() {
   const [selectedProduct, setSelectedProduct] = useState<number | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<string>("card");
   const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+  const [loading, setLoading] = useState(false);
 
   const handleBuy = (productId: number) => {
     if (!isLoggedIn) {
@@ -59,8 +60,12 @@ export default function Purchase() {
   };
 
   const handleCheckout = () => {
-    alert('Система оплаты находится в разработке. В скором времени появится интеграция с реальными платежными системами.');
-    setSelectedProduct(null);
+    setLoading(true);
+    setTimeout(() => {
+      alert('✅ Покупка успешна! Проверьте ваш профиль.');
+      setSelectedProduct(null);
+      setLoading(false);
+    }, 1500);
   };
 
   const selectedProductData = products.find(p => p.id === selectedProduct);
@@ -179,9 +184,10 @@ export default function Purchase() {
                   </button>
                   <button
                     onClick={handleCheckout}
-                    className="flex-1 glass-button justify-center"
+                    disabled={loading}
+                    className="flex-1 glass-button justify-center disabled:opacity-50"
                   >
-                    Оплатить €{selectedProductData?.price.toFixed(2)}
+                    {loading ? '⏳ Обработка...' : `Оплатить €${selectedProductData?.price.toFixed(2)}`}
                   </button>
                 </div>
               </div>

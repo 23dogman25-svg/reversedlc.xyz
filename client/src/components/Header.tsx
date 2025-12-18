@@ -23,11 +23,11 @@ export default function Header() {
 
       {/* Desktop Nav */}
       <nav className="hidden md:flex items-center gap-8">
-        <Link href="/"><a className={`nav-link ${location === '/' ? 'text-white' : ''}`}>Main</a></Link>
-        <Link href="/purchase"><a className={`nav-link ${location === '/purchase' ? 'text-white' : ''}`}>Store</a></Link>
+        <Link href="/"><a className={`nav-link ${location === '/' ? 'text-white' : ''}`}>Главная</a></Link>
+        <Link href="/purchase"><a className={`nav-link ${location === '/purchase' ? 'text-white' : ''}`}>Магазин</a></Link>
         <Link href="/faq"><a className={`nav-link ${location === '/faq' ? 'text-white' : ''}`}>FAQ</a></Link>
-        <a href="https://discord.gg/EfN3eydXBR" target="_blank" className="nav-link">Discord</a>
-        <a href="https://t.me/reversedlc" target="_blank" className="nav-link">Telegram</a>
+        <a href="https://discord.gg/EfN3eydXBR" target="_blank" rel="noopener noreferrer" className="nav-link">Discord</a>
+        <a href="https://t.me/reversedlc" target="_blank" rel="noopener noreferrer" className="nav-link">Telegram</a>
       </nav>
 
       {/* Actions */}
@@ -57,18 +57,18 @@ export default function Header() {
       {/* Mobile Nav */}
       {mobileMenuOpen && (
         <div className="absolute top-full left-0 w-full bg-black/95 backdrop-blur-xl border-b border-white/10 p-6 flex flex-col gap-4 md:hidden animate-in">
-          <Link href="/"><a className="text-white text-lg py-2">Main</a></Link>
-          <Link href="/purchase"><a className="text-white text-lg py-2">Store</a></Link>
+          <Link href="/"><a className="text-white text-lg py-2">Главная</a></Link>
+          <Link href="/purchase"><a className="text-white text-lg py-2">Магазин</a></Link>
           <Link href="/faq"><a className="text-white text-lg py-2">FAQ</a></Link>
-          <a href="https://discord.gg/EfN3eydXBR" className="text-white text-lg py-2">Discord</a>
-          <a href="https://t.me/reversedlc" className="text-white text-lg py-2">Telegram</a>
+          <a href="https://discord.gg/EfN3eydXBR" rel="noopener noreferrer" className="text-white text-lg py-2">Discord</a>
+          <a href="https://t.me/reversedlc" rel="noopener noreferrer" className="text-white text-lg py-2">Telegram</a>
           <div className="h-px bg-white/10 my-2"></div>
           {isLoggedIn ? (
-            <Link href="/profile"><a className="glass-button w-full justify-center">Profile</a></Link>
+            <Link href="/profile"><a className="glass-button w-full justify-center">Профиль</a></Link>
           ) : (
             <>
-              <Link href="/signin"><a className="text-white/70 text-center py-2">Log In</a></Link>
-              <Link href="/signup"><a className="glass-button w-full justify-center">Sign Up</a></Link>
+              <Link href="/signin"><a className="text-white/70 text-center py-2">Вход</a></Link>
+              <Link href="/signup"><a className="glass-button w-full justify-center">Регистрация</a></Link>
             </>
           )}
         </div>

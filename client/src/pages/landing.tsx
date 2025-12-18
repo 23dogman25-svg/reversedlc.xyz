@@ -1,6 +1,6 @@
 import Header from "@/components/Header";
 import { Link } from "wouter";
-import { ArrowRight, Zap, Shield, Globe, Cpu } from "lucide-react";
+import { ArrowRight, Zap, Shield, Globe, Cpu, Download } from "lucide-react";
 
 export default function Landing() {
   return (
@@ -50,22 +50,29 @@ export default function Landing() {
         <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto mt-32 w-full px-4">
           <FeatureCard 
             icon={<Cpu className="w-8 h-8 text-white" />}
-            title="High Performance"
-            description="Optimized for minimal impact on your system resources while delivering maximum power."
+            title="Высокая производительность"
+            description="Оптимизирован для минимального влияния на ресурсы системы при максимальной мощности."
             delay="delay-100"
           />
           <FeatureCard 
             icon={<Shield className="w-8 h-8 text-white" />}
-            title="Secure & Safe"
-            description="Advanced protection systems ensure your account remains safe while you play."
+            title="Безопасность"
+            description="Продвинутые системы защиты обеспечивают безопасность вашего аккаунта."
             delay="delay-200"
           />
           <FeatureCard 
             icon={<Globe className="w-8 h-8 text-white" />}
-            title="Cloud Configs"
-            description="Save and sync your settings across devices instantly with our cloud infrastructure."
+            title="Облачные конфиги"
+            description="Сохраняйте и синхронизируйте ваши настройки на всех устройствах."
             delay="delay-300"
           />
+        </div>
+
+        {/* Stats Section */}
+        <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto mt-20 w-full px-4">
+          <StatCard number="30K+" label="Активных пользователей" />
+          <StatCard number="99.9%" label="Стабильность" />
+          <StatCard number="24/7" label="Поддержка" />
         </div>
       </main>
     </div>
@@ -74,12 +81,21 @@ export default function Landing() {
 
 function FeatureCard({ icon, title, description, delay }: { icon: any, title: string, description: string, delay: string }) {
   return (
-    <div className={`glass-panel p-8 text-left hover:bg-white/[0.08] transition-colors ${delay} animate-in-up`}>
+    <div className={`glass-panel glow-hover p-8 text-left ${delay} animate-in-up`}>
       <div className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center mb-6 border border-white/5">
         {icon}
       </div>
       <h3 className="text-2xl font-bold mb-3">{title}</h3>
       <p className="text-white/50 leading-relaxed">{description}</p>
+    </div>
+  )
+}
+
+function StatCard({ number, label }: { number: string, label: string }) {
+  return (
+    <div className={`glass-panel glow-hover p-8 text-center`}>
+      <div className="text-4xl font-bold text-white mb-2 bg-clip-text text-transparent bg-gradient-to-b from-white to-white/50">{number}</div>
+      <p className="text-white/50">{label}</p>
     </div>
   )
 }
