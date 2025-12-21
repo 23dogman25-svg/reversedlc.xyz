@@ -1,0 +1,226 @@
+import Header from "@/components/Header";
+import { useEffect, useState } from "react";
+import { User, LogOut, Edit, Trash2, Shield, Users, Clock } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+interface UserType {
+  id: string;
+  username: string;
+  email: string;
+  role: string;
+  subscription: string;
+}
+
+const subscriptionLabels: Record<string, string> = {
+  none: "Нет",
+  "30days": "30 дней",
+  "180days": "180 дней",
+  lifetime: "Навсегда",
+};
+
+export default function Admin() {
+  const [users, setUsers] = useState<UserType[]>([]);
+  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editData, setEditData] = useState<Partial<UserType>>({});
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const userData = localStorage.getItem('currentUser');
+    if (!userData) {
+      window.location.href = '/signin';
+      return;
+    }
+    const user = JSON.parse(userData);
+    if (user.role !== 'admin') {
+      window.location.href = '/';
+      return;
+    }
+    setCurrentUser(user);
+    loadUsers();
+  }, []);
+
+  const loadUsers = async () => {
+    try {
+      const response = await fetch('/api/admin/users', { credentials: 'include' });
+      if (response.ok) {
+        const data = await response.json();
+        setUsers(data.users || []);
+      }
+    } catch (err) {
+      console.error('Load users error:', err);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch (err) {
+      console.error('Logout error:', err);
+    }
+    localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('currentUser');
+    window.location.href = '/';
+  };
+
+  const startEdit = (user: UserType) => {
+    setEditingId(user.id);
+    setEditData({ ...user });
+  };
+
+  const saveEdit = async () => {
+    if (!editingId) return;
+    try {
+      const response = await fetch(`/api/admin/users/${editingId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(editData),
+      });
+
+      if (response.ok) {
+        toast({ title: "Успех", description: "Пользователь обновлён" });
+        setEditingId(null);
+        loadUsers();
+      }
+    } catch (err) {
+      toast({ title: "Ошибка", description: "Не удалось обновить", variant: "destructive" });
+    }
+  };
+
+  const deleteUser = async (id: string) => {
+    if (confirm('Удалить пользователя?')) {
+      try {
+        const response = await fetch(`/api/admin/users/${id}`, {
+          method: 'DELETE',
+          credentials: 'include',
+        });
+        if (response.ok) {
+          toast({ title: "Удалено", description: "Пользователь удалён" });
+          loadUsers();
+        }
+      } catch (err) {
+        toast({ title: "Ошибка", description: "Не удалось удалить", variant: "destructive" });
+      }
+    }
+  };
+
+  if (!currentUser) return null;
+
+  return (
+    <div className="min-h-screen w-full flex flex-col">
+      <Header />
+
+      <main className="flex-1 flex items-center justify-center p-4 pt-28 pb-10">
+        <div className="w-full max-w-6xl flex flex-col gap-6 animate-in-up">
+          
+          <div className="glass-panel p-8">
+            <div className="flex items-center justify-between gap-8">
+              <div className="flex items-center gap-4">
+                <Shield className="w-8 h-8 text-red-400" />
+                <div>
+                  <h1 className="text-3xl font-bold">Панель админа</h1>
+                  <p className="text-white/50">Управление пользователями</p>
+                </div>
+              </div>
+              <button onClick={handleLogout} className="glass-button !bg-red-500/10 hover:!bg-red-500/20 !border-red-500/20 text-red-200">
+                <LogOut className="w-4 h-4" />
+                Выход
+              </button>
+            </div>
+          </div>
+
+          <div className="glass-panel p-8">
+            <div className="flex items-center gap-2 mb-6">
+              <Users className="w-6 h-6" />
+              <h2 className="text-2xl font-bold">Пользователи ({users.length})</h2>
+            </div>
+
+            {users.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-white/10 text-white/40 uppercase tracking-wider">
+                      <th className="pb-4 font-medium">Пользователь</th>
+                      <th className="pb-4 font-medium">Email</th>
+                      <th className="pb-4 font-medium">Роль</th>
+                      <th className="pb-4 font-medium">Подписка</th>
+                      <th className="pb-4 font-medium text-right">Действия</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/5">
+                    {users.map((user) => (
+                      <tr key={user.id} className="data-item-hover group">
+                        <td className="py-4 font-medium">{user.username}</td>
+                        <td className="py-4 text-white/50">{user.email}</td>
+                        <td className="py-4">
+                          {editingId === user.id ? (
+                            <select
+                              value={editData.role || user.role}
+                              onChange={(e) => setEditData({ ...editData, role: e.target.value })}
+                              className="bg-white/5 border border-white/10 rounded px-3 py-1 text-white text-sm"
+                            >
+                              <option value="user">Пользователь</option>
+                              <option value="admin">Администратор</option>
+                            </select>
+                          ) : (
+                            <span className={`px-2 py-1 rounded text-xs font-bold border ${user.role === 'admin' ? 'bg-red-500/20 text-red-300 border-red-500/20' : 'bg-blue-500/20 text-blue-300 border-blue-500/20'}`}>
+                              {user.role === 'admin' ? 'Админ' : 'Юзер'}
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-4">
+                          {editingId === user.id ? (
+                            <select
+                              value={editData.subscription || user.subscription}
+                              onChange={(e) => setEditData({ ...editData, subscription: e.target.value })}
+                              className="bg-white/5 border border-white/10 rounded px-3 py-1 text-white text-sm"
+                            >
+                              <option value="none">Нет</option>
+                              <option value="30days">30 дней</option>
+                              <option value="180days">180 дней</option>
+                              <option value="lifetime">Навсегда</option>
+                            </select>
+                          ) : (
+                            <span className="text-white/70">{subscriptionLabels[user.subscription]}</span>
+                          )}
+                        </td>
+                        <td className="py-4 text-right">
+                          {editingId === user.id ? (
+                            <div className="flex gap-2 justify-end">
+                              <button onClick={saveEdit} className="px-3 py-1 bg-green-500/20 hover:bg-green-500/30 text-green-300 rounded text-xs font-medium">
+                                Сохр
+                              </button>
+                              <button onClick={() => setEditingId(null)} className="px-3 py-1 bg-white/5 hover:bg-white/10 text-white/70 rounded text-xs font-medium">
+                                Отмена
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="flex gap-2 justify-end">
+                              <button onClick={() => startEdit(user)} className="p-2 hover:bg-white/10 rounded transition-colors text-white/50 hover:text-white">
+                                <Edit className="w-4 h-4" />
+                              </button>
+                              <button onClick={() => deleteUser(user.id)} className="p-2 hover:bg-red-500/20 rounded transition-colors text-white/50 hover:text-red-300">
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-white/50 text-center py-8">Нет пользователей</p>
+            )}
+          </div>
+
+        </div>
+      </main>
+    </div>
+  );
+}

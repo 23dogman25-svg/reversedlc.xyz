@@ -6,6 +6,8 @@ export default function Header() {
   const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+  const currentUser = isLoggedIn ? JSON.parse(localStorage.getItem('currentUser') || '{}') : null;
+  const isAdmin = currentUser?.role === 'admin';
 
   return (
     <header className="fixed top-0 left-0 w-full z-50 px-6 py-4 md:px-12 md:py-6 flex items-center justify-between backdrop-blur-md border-b border-white/5 bg-black/20">
@@ -26,6 +28,7 @@ export default function Header() {
         <Link href="/"><a className={`nav-link ${location === '/' ? 'text-white' : ''}`}>Главная</a></Link>
         <Link href="/purchase"><a className={`nav-link ${location === '/purchase' ? 'text-white' : ''}`}>Магазин</a></Link>
         <Link href="/faq"><a className={`nav-link ${location === '/faq' ? 'text-white' : ''}`}>FAQ</a></Link>
+        {isAdmin && <Link href="/admin"><a className={`nav-link ${location === '/admin' ? 'text-white' : ''}`}>Админ</a></Link>}
         <a href="https://discord.gg/EfN3eydXBR" target="_blank" rel="noopener noreferrer" className="nav-link">Discord</a>
         <a href="https://t.me/reversedlc" target="_blank" rel="noopener noreferrer" className="nav-link">Telegram</a>
       </nav>
@@ -36,12 +39,12 @@ export default function Header() {
           <Link href="/profile">
             <a className="glass-button !py-2 !px-4 !text-sm flex items-center gap-2">
                <img src="/img/logo.jpg" className="w-6 h-6 rounded-full" />
-               <span>Profile</span>
+               <span>Профиль</span>
             </a>
           </Link>
         ) : (
           <Link href="/signup">
-            <a className="glass-button !py-2 !px-6 !text-sm">Sign Up</a>
+            <a className="glass-button !py-2 !px-6 !text-sm">Вход</a>
           </Link>
         )}
       </div>

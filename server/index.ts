@@ -1,4 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
+import session from "express-session";
+import connectPg from "connect-pg-simple";
+import { Pool } from "pg";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
@@ -11,6 +14,25 @@ declare module "http" {
     rawBody: unknown;
   }
 }
+
+const pgPool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+});
+
+const PgSession = connectPg(session);
+
+app.use(
+  session({
+    store: new PgSession({
+      pool: pgPool,
+      createTableIfMissing: true,
+    }),
+    secret: process.env.SESSION_SECRET || "your-secret-key-change-this",
+    resave: false,
+    saveUninitialized: false,
+    cookie: { maxAge: 30 * 24 * 60 * 60 * 1000 },
+  })
+);
 
 app.use(
   express.json({

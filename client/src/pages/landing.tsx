@@ -17,7 +17,7 @@ export default function Landing() {
           <div className="animate-in-up delay-100 flex justify-center mb-6">
              <div className="glass-panel px-6 py-2 rounded-full flex items-center gap-2">
                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-               <span className="text-sm font-medium tracking-wide text-white/90">Статус: Не обнаружено</span>
+               <span className="text-sm font-medium tracking-wide text-white/90">Статус: В разработке</span>
              </div>
           </div>
 
@@ -29,14 +29,14 @@ export default function Landing() {
           </h1>
 
           <p className="animate-in-up delay-300 text-lg md:text-2xl text-white/60 max-w-2xl mx-auto mb-12 leading-relaxed">
-            Премиум чит-клиент с облачными конфигами и поддержкой 24/7.
-            Максимум производительности и безопасности.
+            Премиум чит-клиент с лучшими обходами на 2025 и 2026 год.
+            Лучший клиент для VonTam PookyTime ReallyWork HolyPime.
           </p>
 
           <div className="animate-in-up delay-300 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href="/purchase">
               <a className="glass-button !text-lg !px-10 !py-4 w-full sm:w-auto group">
-                Купить сейчас 
+                Приобрести
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform"/>
               </a>
             </Link>
@@ -62,16 +62,16 @@ export default function Landing() {
           />
           <FeatureCard 
             icon={<Globe className="w-8 h-8 text-white" />}
-            title="Облачные конфиги"
-            description="Сохраняйте и синхронизируйте ваши настройки на всех устройствах."
+            title="Лучшие обходы"
+            description="Обходит все античиты популярных серверов."
             delay="delay-300"
           />
         </div>
 
         {/* Stats Section */}
         <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto mt-20 w-full px-4">
-          <StatCard number="30K+" label="Активных пользователей" />
-          <StatCard number="99.9%" label="Стабильность" />
+          <StatCard number="2K+" label="Активных пользователей" />
+          <StatCard number="98%" label="Обход античитов" />
           <StatCard number="24/7" label="Поддержка" />
         </div>
       </main>

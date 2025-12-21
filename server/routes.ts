@@ -3,11 +3,14 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertUserSchema, insertConfigSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
+import { registerAdminRoutes } from "./routes-admin";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  // Register admin routes
+  await registerAdminRoutes(app);
   // Sign up route
   app.post("/api/auth/signup", async (req: any, res: any) => {
     try {

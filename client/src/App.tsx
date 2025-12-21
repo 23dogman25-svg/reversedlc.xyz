@@ -10,6 +10,7 @@ import SignIn from "@/pages/signin";
 import Profile from "@/pages/profile";
 import FAQ from "@/pages/faq";
 import Purchase from "@/pages/purchase";
+import Admin from "@/pages/admin";
 
 function Router() {
   return (
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/profile" component={Profile} />
       <Route path="/faq" component={FAQ} />
       <Route path="/purchase" component={Purchase} />
+      <Route path="/admin" component={Admin} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>
