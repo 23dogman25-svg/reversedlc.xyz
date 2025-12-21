@@ -13,8 +13,8 @@ interface ConfigType {
 
 const subscriptionLabels: Record<string, string> = {
   none: "Нет подписки",
-  days30: "30 дней",
-  days180: "180 дней",
+  "30days": "30 дней",
+  "180days": "180 дней",
   lifetime: "Навсегда",
 };
 

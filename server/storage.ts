@@ -16,6 +16,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
   getAllUsers(): Promise<User[]>;
+  deleteUser(id: string): Promise<boolean>;
   getConfigsByUserId(userId: string): Promise<Config[]>;
   createConfig(userId: string, config: InsertConfig): Promise<Config>;
   deleteConfig(id: string, userId: string): Promise<boolean>;
@@ -69,6 +70,11 @@ export class PostgresStorage implements IStorage {
 
   async deleteConfig(id: string, userId: string): Promise<boolean> {
     const result = await db.delete(configs).where(eq(configs.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async deleteUser(id: string): Promise<boolean> {
+    const result = await db.delete(users).where(eq(users.id, id)).returning();
     return result.length > 0;
   }
 }

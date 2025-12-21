@@ -74,7 +74,11 @@ export async function registerAdminRoutes(app: Express) {
         return res.status(403).json({ error: "Not authorized" });
       }
 
-      // Implement delete in storage
+      const deleted = await storage.deleteUser(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
       return res.json({ message: "User deleted" });
     } catch (error) {
       console.error("Delete user error:", error);

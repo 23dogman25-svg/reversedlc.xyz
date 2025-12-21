@@ -84,6 +84,12 @@ export default function Admin() {
       if (response.ok) {
         toast({ title: "Успех", description: "Пользователь обновлён" });
         setEditingId(null);
+        // Обновляем свои данные в localStorage если это текущий пользователь
+        if (currentUser?.id === editingId) {
+          const updated = { ...currentUser, ...editData };
+          localStorage.setItem('currentUser', JSON.stringify(updated));
+          setCurrentUser(updated);
+        }
         loadUsers();
       }
     } catch (err) {
@@ -100,7 +106,14 @@ export default function Admin() {
         });
         if (response.ok) {
           toast({ title: "Удалено", description: "Пользователь удалён" });
-          loadUsers();
+          // Если удалили самого себя, перенаправляем на главную
+          if (currentUser?.id === id) {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('currentUser');
+            window.location.href = '/';
+          } else {
+            loadUsers();
+          }
         }
       } catch (err) {
         toast({ title: "Ошибка", description: "Не удалось удалить", variant: "destructive" });
@@ -164,11 +177,12 @@ export default function Admin() {
                               className="bg-white/5 border border-white/10 rounded px-3 py-1 text-white text-sm"
                             >
                               <option value="user">Пользователь</option>
+                              <option value="youtuber">Ютубер</option>
                               <option value="admin">Администратор</option>
                             </select>
                           ) : (
-                            <span className={`px-2 py-1 rounded text-xs font-bold border ${user.role === 'admin' ? 'bg-red-500/20 text-red-300 border-red-500/20' : 'bg-blue-500/20 text-blue-300 border-blue-500/20'}`}>
-                              {user.role === 'admin' ? 'Админ' : 'Юзер'}
+                            <span className={`px-2 py-1 rounded text-xs font-bold border ${user.role === 'admin' ? 'bg-red-500/20 text-red-300 border-red-500/20' : user.role === 'youtuber' ? 'bg-purple-500/20 text-purple-300 border-purple-500/20' : 'bg-blue-500/20 text-blue-300 border-blue-500/20'}`}>
+                              {user.role === 'admin' ? 'Админ' : user.role === 'youtuber' ? 'Ютубер' : 'Юзер'}
                             </span>
                           )}
                         </td>
