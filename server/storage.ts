@@ -1,5 +1,5 @@
-import { type User, type InsertUser, type Config, type InsertConfig, users, configs } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { type User, type InsertUser, type Config, type InsertConfig, type Plan, type PromoCode, type SystemLog, users, configs, plans, promoCodes, systemLogs } from "@shared/schema";
+import { eq, desc, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
@@ -17,6 +17,26 @@ export interface IStorage {
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
   getAllUsers(): Promise<User[]>;
   deleteUser(id: string): Promise<boolean>;
+  
+  // Plans
+  getAllPlans(): Promise<Plan[]>;
+  getPlan(id: string): Promise<Plan | undefined>;
+  createPlan(plan: Plan): Promise<Plan>;
+  updatePlan(id: string, updates: Partial<Plan>): Promise<Plan | undefined>;
+  deletePlan(id: string): Promise<boolean>;
+
+  // Promo Codes
+  getPromoCode(code: string): Promise<PromoCode | undefined>;
+  getPromoCodesByOwner(ownerId: string): Promise<PromoCode[]>;
+  getAllPromoCodes(): Promise<PromoCode[]>;
+  createPromoCode(promo: any): Promise<PromoCode>;
+  updatePromoCode(id: string, updates: any): Promise<PromoCode | undefined>;
+  deletePromoCode(id: string): Promise<boolean>;
+
+  // Logs
+  createLog(log: any): Promise<SystemLog>;
+  getLogs(filters: any): Promise<SystemLog[]>;
+
   getConfigsByUserId(userId: string): Promise<Config[]>;
   createConfig(userId: string, config: InsertConfig): Promise<Config>;
   deleteConfig(id: string, userId: string): Promise<boolean>;

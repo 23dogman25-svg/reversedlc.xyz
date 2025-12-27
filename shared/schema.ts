@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, integer, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -8,9 +8,46 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(),
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
-  role: text("role").notNull().default("user"),
-  subscription: text("subscription").notNull().default("none"), // "none", "30days", "180days", "lifetime"
+  role: text("role").notNull().default("user"), // "user", "admin", "youtuber"
+  subscription: text("subscription").notNull().default("none"),
   subscriptionEnd: timestamp("subscription_end"),
+  hwid: text("hwid"),
+  isBlocked: boolean("is_blocked").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const plans = pgTable("plans", {
+  id: varchar("id").primaryKey(), // e.g. "1month", "lifetime"
+  nameRu: text("name_ru").notNull(),
+  nameEn: text("name_en").notNull(),
+  price: integer("price").notNull(),
+  days: integer("days").notNull(),
+  order: integer("order").default(0),
+  isActive: boolean("is_active").default(true),
+  badgeRu: text("badge_ru"),
+  badgeEn: text("badge_en"),
+  featuresRu: text("features_ru").array(),
+  featuresEn: text("features_en").array(),
+});
+
+export const promoCodes = pgTable("promo_codes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  code: text("code").notNull().unique(),
+  discount: integer("discount").notNull(),
+  ownerId: varchar("owner_id").notNull(), // User with role 'youtuber' or 'admin'
+  maxActivations: integer("max_activations"), // null for unlimited
+  activations: integer("activations").default(0),
+  totalSavings: integer("total_savings").default(0),
+  successfulPurchases: integer("successful_purchases").default(0),
+});
+
+export const systemLogs = pgTable("system_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  type: text("type").notNull(), // "login", "register", "promo", "admin", "security"
+  userId: varchar("user_id").notNull(),
+  action: text("action").notNull(),
+  ip: text("ip"),
+  timestamp: timestamp("timestamp").defaultNow(),
 });
 
 export const configs = pgTable("configs", {
