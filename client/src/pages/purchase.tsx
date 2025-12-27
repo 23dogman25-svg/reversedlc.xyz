@@ -18,7 +18,7 @@ const products = [
     id: 1,
     name: "30-дневная подписка",
     description: "Полный доступ на месяц с поддержкой и обновлениями",
-    priceBase: 2.99,
+    priceBase: 1.99,
     duration: "30 дней",
     features: ["Полный доступ", "Обновления"],
     icon: Zap,
@@ -66,7 +66,7 @@ export default function Purchase() {
 
   const handleBuy = () => {
     // Проверка localStorage только на клиенте
-    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+    const isLoggedIn = localStorage.getItem('currentUser') !== null;
 
     if (!isLoggedIn) {
       window.location.href = '/signin';

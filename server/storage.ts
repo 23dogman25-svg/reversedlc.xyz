@@ -59,7 +59,13 @@ export class PostgresStorage implements IStorage {
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const result = await db.insert(users).values(insertUser).returning();
+    const result = await db.insert(users).values({
+      ...insertUser,
+      hwid: null,
+      role: 'user',
+      subscription: 'none',
+      subscriptionEnd: null
+    }).returning();
     return result[0];
   }
 
