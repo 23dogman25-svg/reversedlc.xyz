@@ -125,136 +125,164 @@ export default function Profile() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen w-full flex flex-col">
-      <Header />
+    <div 
+      className="min-h-screen w-full flex flex-col text-white relative"
+      style={{
+        backgroundImage: "url('/img/background.png')",
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed',
+        backgroundRepeat: 'no-repeat'
+      }}
+    >
+      {/* Слой затемнения */}
+      <div className="absolute inset-0 bg-black/75 z-0" />
 
-      <main className="flex-1 flex items-center justify-center p-4 pt-28 pb-10">
-        <div className="w-full max-w-4xl flex flex-col gap-6 animate-in-up">
-          
-          <div className="glass-panel p-8">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-              
-              <div className="flex items-center gap-6">
-                <div className="relative">
-                  <div className="w-24 h-24 rounded-full bg-gradient-to-br from-white/10 to-white/5 flex items-center justify-center ring-4 ring-white/5">
-                    <User className="w-10 h-10 text-white/50" />
+      <div className="relative z-10 flex flex-col min-h-screen w-full">
+        <Header />
+
+        <main className="flex-1 flex items-center justify-center p-4 pt-28 pb-10">
+          <div className="w-full max-w-4xl flex flex-col gap-6 animate-in-up">
+
+            {/* Карточка профиля */}
+            <div className="glass-panel p-8 bg-black/40 backdrop-blur-xl border border-white/10 rounded-3xl">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+
+                <div className="flex flex-col md:flex-row items-center gap-6 text-center md:text-left">
+                  <div className="relative">
+                    <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-white/20 to-transparent flex items-center justify-center ring-1 ring-white/20 shadow-2xl backdrop-blur-md">
+                      <User className="w-10 h-10 text-white" />
+                    </div>
+                    {user.role === 'admin' && (
+                      <div className="absolute -top-2 -right-2 bg-red-500 text-[10px] font-black px-2 py-0.5 rounded-full ring-4 ring-[#0a0a0a]">
+                        PRO
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <h1 className="text-4xl font-black mb-1 tracking-tighter uppercase">{user.username}</h1>
+                    <div className="flex flex-wrap items-center gap-2 justify-center md:justify-start text-white/50 text-xs">
+                      <span className="px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-white/70 font-mono">UID: {user.id?.slice(0, 8)}</span>
+                      <span className="opacity-30">•</span>
+                      <span className="font-medium tracking-wide italic">{user.email}</span>
+                    </div>
                   </div>
                 </div>
-                
-                <div className="text-center md:text-left">
-                  <h1 className="text-3xl font-bold mb-1">{user.username}</h1>
-                  <div className="flex items-center gap-2 justify-center md:justify-start text-white/50 text-sm">
-                    <span className="px-2 py-0.5 rounded bg-white/10 border border-white/5 text-white/80 font-medium">UID: {user.id?.slice(0, 8)}</span>
-                    <span>•</span>
-                    <span>{user.email}</span>
-                  </div>
+
+                <button onClick={handleLogout} className="glass-button !bg-red-500/10 hover:!bg-red-500/20 !border-red-500/20 text-red-300 !px-6 !py-3 rounded-2xl flex items-center gap-2 transition-all active:scale-95">
+                  <LogOut className="w-4 h-4" />
+                  Выход
+                </button>
+              </div>
+
+              <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent my-10"></div>
+
+              {/* Быстрые действия */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <ActionButton icon={<Download className="w-5 h-5" />} label="Скачать лоадер" />
+                <ActionButton icon={<Key className="w-5 h-5" />} label="Активировать ключ" />
+                <ActionButton icon={<Clock className="w-5 h-5" />} label="Продлить доступ" />
+              </div>
+
+              {/* Статус подписки */}
+              <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="bg-white/[0.03] rounded-2xl p-5 flex justify-between items-center border border-white/5 backdrop-blur-sm">
+                  <span className="text-white/40 uppercase text-[10px] font-bold tracking-widest">Статус роли</span>
+                  <span className={`px-3 py-1 rounded-lg text-xs font-black uppercase tracking-tighter border ${user.role === 'admin' ? 'bg-red-500/20 text-red-400 border-red-500/20' : 'bg-blue-500/20 text-blue-400 border-blue-500/20'}`}>
+                    {user.role === 'admin' ? 'Администратор' : user.role === 'youtube' ? 'Ютубер' : 'Пользователь'}
+                  </span>
+                </div>
+                <div className="bg-white/[0.03] rounded-2xl p-5 flex justify-between items-center border border-white/5 backdrop-blur-sm">
+                  <span className="text-white/40 uppercase text-[10px] font-bold tracking-widest">Подписка</span>
+                  <span className={`font-black text-sm uppercase tracking-tighter ${user.subscription === 'none' ? 'text-white/20' : 'text-green-400'}`}>
+                    {subscriptionLabels[user.subscription] || user.subscription}
+                  </span>
                 </div>
               </div>
-
-              <button onClick={handleLogout} className="glass-button !bg-red-500/10 hover:!bg-red-500/20 !border-red-500/20 text-red-200">
-                <LogOut className="w-4 h-4" />
-                Выход
-              </button>
             </div>
 
-            <div className="h-px bg-white/10 my-8"></div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <ActionButton icon={<Download />} label="Скачать лоадер" />
-              <ActionButton icon={<Key />} label="Активировать ключ" />
-              <ActionButton icon={<Clock />} label="Продлить подписку" />
-            </div>
-
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-black/20 rounded-2xl p-4 flex justify-between items-center border border-white/5">
-                <span className="text-white/50">Роль</span>
-                <span className={`px-3 py-1 rounded text-sm font-bold border ${user.role === 'admin' ? 'bg-red-500/20 text-red-300 border-red-500/20' : 'bg-blue-500/20 text-blue-300 border-blue-500/20'}`}>
-                  {user.role === 'admin' ? 'Администратор' : 'Пользователь'}
-                </span>
+            {/* Конфиги */}
+            <div className="glass-panel p-8 bg-black/40 backdrop-blur-xl border border-white/10 rounded-3xl">
+              <div className="flex justify-between items-center mb-8">
+                <div className="flex items-center gap-3">
+                  <Terminal className="w-6 h-6 text-white/70" />
+                  <h2 className="text-2xl font-black uppercase tracking-tighter">Конфигурации</h2>
+                </div>
+                <label className="text-xs font-bold uppercase tracking-widest px-5 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all cursor-pointer flex items-center gap-2 active:scale-95">
+                  <Upload className="w-4 h-4" />
+                  Загрузить
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".cfg,.json,.txt"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                    disabled={loading}
+                  />
+                </label>
               </div>
-              <div className="bg-black/20 rounded-2xl p-4 flex justify-between items-center border border-white/5">
-                <span className="text-white/50">Подписка</span>
-                <span className={`font-medium ${user.subscription === 'none' ? 'text-white/40' : 'text-green-400'}`}>
-                  {subscriptionLabels[user.subscription] || user.subscription}
-                </span>
-              </div>
-            </div>
-          </div>
 
-          <div className="glass-panel p-8">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-bold">Мои конфиги</h2>
-              <label className="text-sm px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors cursor-pointer flex items-center gap-2">
-                <Upload className="w-4 h-4" />
-                Загрузить
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".cfg,.json,.txt"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                  disabled={loading}
-                />
-              </label>
-            </div>
-
-            {configs.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left">
-                  <thead>
-                    <tr className="border-b border-white/10 text-white/40 text-sm uppercase tracking-wider">
-                      <th className="pb-4 font-medium pl-2">Название</th>
-                      <th className="pb-4 font-medium">Дата</th>
-                      <th className="pb-4 font-medium text-right pr-2">Действия</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/5">
-                    {configs.map((config) => (
-                      <tr key={config.id} className="data-item-hover group">
-                        <td className="py-4 pl-2 font-medium">{config.name}</td>
-                        <td className="py-4 text-white/50">{formatDate(config.createdAt)}</td>
-                        <td className="py-4 text-right pr-2">
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              onClick={() => handleDownloadConfig(config)}
-                              className="p-2 hover:bg-white/10 rounded-full transition-colors text-white/50 hover:text-white"
-                              title="Скачать"
-                            >
-                              <Download className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() => handleDeleteConfig(config.id)}
-                              className="p-2 hover:bg-red-500/20 rounded-full transition-colors text-white/50 hover:text-red-300"
-                              title="Удалить"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </td>
+              {configs.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left">
+                    <thead>
+                      <tr className="border-b border-white/5 text-white/30 text-[10px] uppercase tracking-widest font-black">
+                        <th className="pb-4 pl-2 font-bold">Название файла</th>
+                        <th className="pb-4 font-bold">Создан</th>
+                        <th className="pb-4 text-right pr-2 font-bold">Управление</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="py-12 text-center text-white/30">
-                <Terminal className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                <p>Нет конфигов. Загрузи свой первый конфиг!</p>
-              </div>
-            )}
-          </div>
+                    </thead>
+                    <tbody className="divide-y divide-white/[0.03]">
+                      {configs.map((config) => (
+                        <tr key={config.id} className="group hover:bg-white/[0.02] transition-colors">
+                          <td className="py-5 pl-2 font-bold text-white/80 group-hover:text-white transition-colors">{config.name}</td>
+                          <td className="py-5 text-white/40 text-sm italic">{formatDate(config.createdAt)}</td>
+                          <td className="py-5 text-right pr-2">
+                            <div className="flex items-center justify-end gap-3">
+                              <button
+                                onClick={() => handleDownloadConfig(config)}
+                                className="p-2.5 bg-white/5 hover:bg-white/10 rounded-xl transition-all text-white/40 hover:text-white"
+                                title="Скачать"
+                              >
+                                <Download className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => handleDeleteConfig(config.id)}
+                                className="p-2.5 bg-red-500/5 hover:bg-red-500/20 rounded-xl transition-all text-white/30 hover:text-red-400"
+                                title="Удалить"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="py-16 text-center border-2 border-dashed border-white/5 rounded-3xl">
+                  <Terminal className="w-12 h-12 mx-auto mb-4 text-white/10" />
+                  <p className="text-white/20 uppercase text-xs font-black tracking-widest">Список пуст</p>
+                </div>
+              )}
+            </div>
 
-        </div>
-      </main>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
 
 function ActionButton({ icon, label }: { icon: any, label: string }) {
   return (
-    <button className="flex items-center justify-center gap-3 p-4 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 hover:border-white/10 transition-all group">
-      <div className="p-2 rounded-full bg-white/5 group-hover:scale-110 transition-transform">{icon}</div>
-      <span className="font-medium">{label}</span>
+    <button className="flex items-center justify-center gap-3 p-5 rounded-2xl bg-white/[0.03] border border-white/5 hover:bg-white/10 hover:border-white/20 transition-all group active:scale-[0.98]">
+      <div className="p-2.5 rounded-xl bg-white/5 group-hover:bg-white/10 group-hover:scale-110 transition-all text-white/70 group-hover:text-white shadow-lg">
+        {icon}
+      </div>
+      <span className="font-bold uppercase tracking-tighter text-sm text-white/80 group-hover:text-white">{label}</span>
     </button>
   )
 }

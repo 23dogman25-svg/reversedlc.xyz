@@ -84,7 +84,6 @@ export default function Admin() {
       if (response.ok) {
         toast({ title: "Успех", description: "Пользователь обновлён" });
         setEditingId(null);
-        // Обновляем свои данные в localStorage если это текущий пользователь
         if (currentUser?.id === editingId) {
           const updated = { ...currentUser, ...editData };
           localStorage.setItem('currentUser', JSON.stringify(updated));
@@ -106,7 +105,6 @@ export default function Admin() {
         });
         if (response.ok) {
           toast({ title: "Удалено", description: "Пользователь удалён" });
-          // Если удалили самого себя, перенаправляем на главную
           if (currentUser?.id === id) {
             localStorage.removeItem('isLoggedIn');
             localStorage.removeItem('currentUser');
@@ -124,117 +122,146 @@ export default function Admin() {
   if (!currentUser) return null;
 
   return (
-    <div className="min-h-screen w-full flex flex-col">
-      <Header />
+    <div 
+      className="min-h-screen w-full flex flex-col text-white relative"
+      style={{
+        backgroundImage: "url('/img/background.png')",
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed',
+        backgroundRepeat: 'no-repeat'
+      }}
+    >
+      {/* Затемнение фона */}
+      <div className="absolute inset-0 bg-black/80 z-0" />
 
-      <main className="flex-1 flex items-center justify-center p-4 pt-28 pb-10">
-        <div className="w-full max-w-6xl flex flex-col gap-6 animate-in-up">
-          
-          <div className="glass-panel p-8">
-            <div className="flex items-center justify-between gap-8">
-              <div className="flex items-center gap-4">
-                <Shield className="w-8 h-8 text-red-400" />
-                <div>
-                  <h1 className="text-3xl font-bold">Панель админа</h1>
-                  <p className="text-white/50">Управление пользователями</p>
+      <div className="relative z-10 flex flex-col min-h-screen w-full">
+        <Header />
+
+        <main className="flex-1 flex items-center justify-center p-4 pt-28 pb-10">
+          <div className="w-full max-w-6xl flex flex-col gap-6 animate-in-up">
+
+            {/* Секция профиля админа */}
+            <div className="glass-panel p-8 bg-black/40 backdrop-blur-md border border-white/10 rounded-2xl">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 bg-red-500/10 rounded-2xl border border-red-500/20">
+                    <Shield className="w-8 h-8 text-red-400" />
+                  </div>
+                  <div>
+                    <h1 className="text-3xl font-bold tracking-tighter">ПАНЕЛЬ АДМИНА</h1>
+                    <p className="text-white/40 text-sm italic">Управление доступом Reverse DLC</p>
+                  </div>
                 </div>
+                <button 
+                  onClick={handleLogout} 
+                  className="glass-button !bg-red-500/10 hover:!bg-red-500/20 !border-red-500/20 text-red-200 !px-6 !py-3 rounded-xl flex items-center gap-2 transition-all"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Выход
+                </button>
               </div>
-              <button onClick={handleLogout} className="glass-button !bg-red-500/10 hover:!bg-red-500/20 !border-red-500/20 text-red-200">
-                <LogOut className="w-4 h-4" />
-                Выход
-              </button>
-            </div>
-          </div>
-
-          <div className="glass-panel p-8">
-            <div className="flex items-center gap-2 mb-6">
-              <Users className="w-6 h-6" />
-              <h2 className="text-2xl font-bold">Пользователи ({users.length})</h2>
             </div>
 
-            {users.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-white/10 text-white/40 uppercase tracking-wider">
-                      <th className="pb-4 font-medium">Пользователь</th>
-                      <th className="pb-4 font-medium">Email</th>
-                      <th className="pb-4 font-medium">Роль</th>
-                      <th className="pb-4 font-medium">Подписка</th>
-                      <th className="pb-4 font-medium text-right">Действия</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/5">
-                    {users.map((user) => (
-                      <tr key={user.id} className="data-item-hover group">
-                        <td className="py-4 font-medium">{user.username}</td>
-                        <td className="py-4 text-white/50">{user.email}</td>
-                        <td className="py-4">
-                          {editingId === user.id ? (
-                            <select
-                              value={editData.role || user.role}
-                              onChange={(e) => setEditData({ ...editData, role: e.target.value })}
-                              className="bg-white/5 border border-white/10 rounded px-3 py-1 text-white text-sm"
-                            >
-                              <option value="user">Пользователь</option>
-                              <option value="youtuber">Ютубер</option>
-                              <option value="admin">Администратор</option>
-                            </select>
-                          ) : (
-                            <span className={`px-2 py-1 rounded text-xs font-bold border ${user.role === 'admin' ? 'bg-red-500/20 text-red-300 border-red-500/20' : user.role === 'youtuber' ? 'bg-purple-500/20 text-purple-300 border-purple-500/20' : 'bg-blue-500/20 text-blue-300 border-blue-500/20'}`}>
-                              {user.role === 'admin' ? 'Админ' : user.role === 'youtuber' ? 'Ютубер' : 'Юзер'}
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-4">
-                          {editingId === user.id ? (
-                            <select
-                              value={editData.subscription || user.subscription}
-                              onChange={(e) => setEditData({ ...editData, subscription: e.target.value })}
-                              className="bg-white/5 border border-white/10 rounded px-3 py-1 text-white text-sm"
-                            >
-                              <option value="none">Нет</option>
-                              <option value="30days">30 дней</option>
-                              <option value="180days">180 дней</option>
-                              <option value="lifetime">Навсегда</option>
-                            </select>
-                          ) : (
-                            <span className="text-white/70">{subscriptionLabels[user.subscription]}</span>
-                          )}
-                        </td>
-                        <td className="py-4 text-right">
-                          {editingId === user.id ? (
-                            <div className="flex gap-2 justify-end">
-                              <button onClick={saveEdit} className="px-3 py-1 bg-green-500/20 hover:bg-green-500/30 text-green-300 rounded text-xs font-medium">
-                                Сохр
-                              </button>
-                              <button onClick={() => setEditingId(null)} className="px-3 py-1 bg-white/5 hover:bg-white/10 text-white/70 rounded text-xs font-medium">
-                                Отмена
-                              </button>
-                            </div>
-                          ) : (
-                            <div className="flex gap-2 justify-end">
-                              <button onClick={() => startEdit(user)} className="p-2 hover:bg-white/10 rounded transition-colors text-white/50 hover:text-white">
-                                <Edit className="w-4 h-4" />
-                              </button>
-                              <button onClick={() => deleteUser(user.id)} className="p-2 hover:bg-red-500/20 rounded transition-colors text-white/50 hover:text-red-300">
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </div>
-                          )}
-                        </td>
+            {/* Таблица пользователей */}
+            <div className="glass-panel p-8 bg-black/40 backdrop-blur-md border border-white/10 rounded-2xl overflow-hidden">
+              <div className="flex items-center gap-2 mb-8">
+                <Users className="w-6 h-6 text-white/70" />
+                <h2 className="text-2xl font-bold uppercase tracking-tight">Пользователи ({users.length})</h2>
+              </div>
+
+              {users.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-white/5 text-white/30 uppercase tracking-widest text-[10px] font-black">
+                        <th className="pb-4 font-bold">Имя</th>
+                        <th className="pb-4 font-bold">Email</th>
+                        <th className="pb-4 font-bold">Роль</th>
+                        <th className="pb-4 font-bold">Подписка</th>
+                        <th className="pb-4 font-bold text-right">Действия</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="text-white/50 text-center py-8">Нет пользователей</p>
-            )}
-          </div>
+                    </thead>
+                    <tbody className="divide-y divide-white/[0.03]">
+                      {users.map((user) => (
+                        <tr key={user.id} className="hover:bg-white/[0.02] transition-colors group">
+                          <td className="py-4 font-medium text-white/90">{user.username}</td>
+                          <td className="py-4 text-white/40">{user.email}</td>
+                          <td className="py-4">
+                            {editingId === user.id ? (
+                              <select
+                                value={editData.role || user.role}
+                                onChange={(e) => setEditData({ ...editData, role: e.target.value })}
+                                className="bg-[#111] border border-white/10 rounded-lg px-3 py-1.5 text-white text-xs outline-none focus:ring-1 ring-white/20"
+                              >
+                                <option value="user">Пользователь</option>
+                                <option value="youtube">Ютубер</option>
+                                <option value="admin">Администратор</option>
+                              </select>
+                            ) : (
+                              <span className={`px-2.5 py-1 rounded-md text-[10px] font-black uppercase border ${
+                                user.role === 'admin' 
+                                ? 'bg-red-500/10 text-red-400 border-red-500/20' 
+                                : user.role === 'youtube' 
+                                ? 'bg-purple-500/10 text-purple-400 border-purple-500/20' 
+                                : 'bg-blue-500/10 text-blue-400 border-blue-500/20'
+                              }`}>
+                                {user.role === 'admin' ? 'Админ' : user.role === 'youtube' ? 'Ютубер' : 'Юзер'}
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-4">
+                            {editingId === user.id ? (
+                              <select
+                                value={editData.subscription || user.subscription}
+                                onChange={(e) => setEditData({ ...editData, subscription: e.target.value })}
+                                className="bg-[#111] border border-white/10 rounded-lg px-3 py-1.5 text-white text-xs outline-none focus:ring-1 ring-white/20"
+                              >
+                                <option value="none">Нет</option>
+                                <option value="30days">30 дней</option>
+                                <option value="180days">180 дней</option>
+                                <option value="lifetime">Навсегда</option>
+                              </select>
+                            ) : (
+                              <span className="text-white/60 font-medium">{subscriptionLabels[user.subscription]}</span>
+                            )}
+                          </td>
+                          <td className="py-4 text-right">
+                            {editingId === user.id ? (
+                              <div className="flex gap-2 justify-end">
+                                <button onClick={saveEdit} className="px-3 py-1.5 bg-green-500/20 hover:bg-green-500/30 text-green-400 rounded-lg text-[10px] font-bold uppercase transition-all">
+                                  ОК
+                                </button>
+                                <button onClick={() => setEditingId(null)} className="px-3 py-1.5 bg-white/5 hover:bg-white/10 text-white/50 rounded-lg text-[10px] font-bold uppercase transition-all">
+                                  X
+                                </button>
+                              </div>
+                            ) : (
+                              <div className="flex gap-2 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button onClick={() => startEdit(user)} className="p-2 bg-white/5 hover:bg-white/10 rounded-lg transition-colors text-white/40 hover:text-white">
+                                  <Edit className="w-4 h-4" />
+                                </button>
+                                <button onClick={() => deleteUser(user.id)} className="p-2 bg-red-500/5 hover:bg-red-500/20 rounded-lg transition-colors text-white/30 hover:text-red-400">
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="text-center py-12 border-2 border-dashed border-white/5 rounded-2xl">
+                   <p className="text-white/20 uppercase tracking-widest text-xs font-bold">База пользователей пуста</p>
+                </div>
+              )}
+            </div>
 
-        </div>
-      </main>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
