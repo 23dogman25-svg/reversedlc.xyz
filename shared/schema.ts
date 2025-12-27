@@ -72,5 +72,8 @@ export const insertConfigSchema = createInsertSchema(configs).pick({
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+export type Plan = typeof plans.$inferSelect;
+export type PromoCode = typeof promoCodes.$inferSelect;
+export type SystemLog = typeof systemLogs.$inferSelect;
 export type InsertConfig = z.infer<typeof insertConfigSchema>;
 export type Config = typeof configs.$inferSelect;

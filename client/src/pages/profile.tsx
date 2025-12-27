@@ -1,6 +1,6 @@
 import Header from "@/components/Header";
 import { useEffect, useState, useRef } from "react";
-import { User, LogOut, Key, Clock, Download, MoreHorizontal, Upload, Trash2, Terminal } from "lucide-react";
+import { User, LogOut, Key, Clock, Download, Upload, Trash2, Terminal, Youtube } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface ConfigType {
@@ -135,7 +135,6 @@ export default function Profile() {
         backgroundRepeat: 'no-repeat'
       }}
     >
-      {/* Слой затемнения */}
       <div className="absolute inset-0 bg-black/75 z-0" />
 
       <div className="relative z-10 flex flex-col min-h-screen w-full">
@@ -144,7 +143,6 @@ export default function Profile() {
         <main className="flex-1 flex items-center justify-center p-4 pt-28 pb-10">
           <div className="w-full max-w-4xl flex flex-col gap-6 animate-in-up">
 
-            {/* Карточка профиля */}
             <div className="glass-panel p-8 bg-black/40 backdrop-blur-xl border border-white/10 rounded-3xl">
               <div className="flex flex-col md:flex-row items-center justify-between gap-8">
 
@@ -178,20 +176,29 @@ export default function Profile() {
 
               <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent my-10"></div>
 
-              {/* Быстрые действия */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <ActionButton icon={<Download className="w-5 h-5" />} label="Скачать лоадер" />
                 <ActionButton icon={<Key className="w-5 h-5" />} label="Активировать ключ" />
                 <ActionButton icon={<Clock className="w-5 h-5" />} label="Продлить доступ" />
               </div>
 
-              {/* Статус подписки */}
               <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="bg-white/[0.03] rounded-2xl p-5 flex justify-between items-center border border-white/5 backdrop-blur-sm">
                   <span className="text-white/40 uppercase text-[10px] font-bold tracking-widest">Статус роли</span>
-                  <span className={`px-3 py-1 rounded-lg text-xs font-black uppercase tracking-tighter border ${user.role === 'admin' ? 'bg-red-500/20 text-red-400 border-red-500/20' : 'bg-blue-500/20 text-blue-400 border-blue-500/20'}`}>
-                    {user.role === 'admin' ? 'Администратор' : user.role === 'youtube' ? 'Ютубер' : 'Пользователь'}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {(user.role === 'youtuber' || user.role === 'admin') && (
+                      <button 
+                        onClick={() => window.location.href = '/profile/youtube'}
+                        className="p-1.5 rounded-lg bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-all mr-2"
+                        title="YouTube Кабинет"
+                      >
+                        <Youtube className="w-4 h-4 text-red-500" />
+                      </button>
+                    )}
+                    <span className={`px-3 py-1 rounded-lg text-xs font-black uppercase tracking-tighter border ${user.role === 'admin' ? 'bg-red-500/20 text-red-400 border-red-500/20' : user.role === 'youtuber' ? 'bg-purple-500/20 text-purple-400 border-purple-500/20' : 'bg-blue-500/20 text-blue-400 border-blue-500/20'}`}>
+                      {user.role === 'admin' ? 'Администратор' : user.role === 'youtuber' ? 'Ютубер' : 'Пользователь'}
+                    </span>
+                  </div>
                 </div>
                 <div className="bg-white/[0.03] rounded-2xl p-5 flex justify-between items-center border border-white/5 backdrop-blur-sm">
                   <span className="text-white/40 uppercase text-[10px] font-bold tracking-widest">Подписка</span>
@@ -202,7 +209,6 @@ export default function Profile() {
               </div>
             </div>
 
-            {/* Конфиги */}
             <div className="glass-panel p-8 bg-black/40 backdrop-blur-xl border border-white/10 rounded-3xl">
               <div className="flex justify-between items-center mb-8">
                 <div className="flex items-center gap-3">

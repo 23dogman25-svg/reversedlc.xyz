@@ -97,6 +97,75 @@ export class PostgresStorage implements IStorage {
     const result = await db.delete(users).where(eq(users.id, id)).returning();
     return result.length > 0;
   }
+
+  // Plans
+  async getAllPlans(): Promise<Plan[]> {
+    return await db.select().from(plans).orderBy(plans.order);
+  }
+
+  async getPlan(id: string): Promise<Plan | undefined> {
+    const result = await db.select().from(plans).where(eq(plans.id, id)).limit(1);
+    return result[0];
+  }
+
+  async createPlan(plan: Plan): Promise<Plan> {
+    const result = await db.insert(plans).values(plan).returning();
+    return result[0];
+  }
+
+  async updatePlan(id: string, updates: Partial<Plan>): Promise<Plan | undefined> {
+    const result = await db.update(plans).set(updates).where(eq(plans.id, id)).returning();
+    return result[0];
+  }
+
+  async deletePlan(id: string): Promise<boolean> {
+    const result = await db.delete(plans).where(eq(plans.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Promo Codes
+  async getPromoCode(code: string): Promise<PromoCode | undefined> {
+    const result = await db.select().from(promoCodes).where(eq(promoCodes.code, code)).limit(1);
+    return result[0];
+  }
+
+  async getPromoCodesByOwner(ownerId: string): Promise<PromoCode[]> {
+    return await db.select().from(promoCodes).where(eq(promoCodes.ownerId, ownerId));
+  }
+
+  async getAllPromoCodes(): Promise<PromoCode[]> {
+    return await db.select().from(promoCodes);
+  }
+
+  async createPromoCode(promo: any): Promise<PromoCode> {
+    const result = await db.insert(promoCodes).values(promo).returning();
+    return result[0];
+  }
+
+  async updatePromoCode(id: string, updates: any): Promise<PromoCode | undefined> {
+    const result = await db.update(promoCodes).set(updates).where(eq(promoCodes.id, id)).returning();
+    return result[0];
+  }
+
+  async deletePromoCode(id: string): Promise<boolean> {
+    const result = await db.delete(promoCodes).where(eq(promoCodes.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Logs
+  async createLog(log: any): Promise<SystemLog> {
+    const result = await db.insert(systemLogs).values(log).returning();
+    return result[0];
+  }
+
+  async getLogs(filters: any): Promise<SystemLog[]> {
+    let query = db.select().from(systemLogs);
+    if (filters.type && filters.type !== 'all') {
+      // @ts-ignore
+      query = query.where(eq(systemLogs.type, filters.type));
+    }
+    return await query.orderBy(desc(systemLogs.timestamp));
+  }
 }
 
 export const storage = new PostgresStorage();

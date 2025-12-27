@@ -11,6 +11,7 @@ import Profile from "@/pages/profile";
 import FAQ from "@/pages/faq";
 import Purchase from "@/pages/purchase";
 import Admin from "@/pages/admin";
+import YoutubeCabinet from "@/pages/youtube";
 
 function Router() {
   return (
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/faq" component={FAQ} />
       <Route path="/purchase" component={Purchase} />
       <Route path="/admin" component={Admin} />
+      <Route path="/profile/youtube" component={YoutubeCabinet} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>
