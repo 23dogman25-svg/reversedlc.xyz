@@ -64,7 +64,8 @@ export class PostgresStorage implements IStorage {
       hwid: null,
       role: 'user',
       subscription: 'none',
-      subscriptionEnd: null
+      subscriptionEnd: null,
+      isBlocked: false
     }).returning();
     return result[0];
   }
