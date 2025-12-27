@@ -66,7 +66,7 @@ export default function Purchase() {
 
   const handleBuy = () => {
     // Проверка localStorage только на клиенте
-    const isLoggedIn = localStorage.getItem('currentUser') !== null;
+    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
 
     if (!isLoggedIn) {
       window.location.href = '/signin';
