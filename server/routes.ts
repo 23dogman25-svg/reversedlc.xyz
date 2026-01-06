@@ -5,19 +5,12 @@ import { insertUserSchema, insertConfigSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
 import { registerAdminRoutes } from "./routes-admin";
 
-declare module "express-session" {
-  interface SessionData {
-    userId: string;
-  }
-}
-
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
   // Register admin routes
   await registerAdminRoutes(app);
-  
   // Sign up route
   app.post("/api/auth/signup", async (req: any, res: any) => {
     try {
@@ -200,87 +193,6 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Delete config error:", error);
       return res.status(500).json({ error: "Internal server error" });
-    }
-  });
-
-  // Plans API
-  app.get("/api/plans", async (_req: any, res: any) => {
-    try {
-      const plans = await storage.getAllPlans();
-      res.json({ plans });
-    } catch (err) {
-      res.status(500).json({ error: "Failed to fetch plans" });
-    }
-  });
-
-  // Promo Codes API
-  app.get("/api/promo/check", async (req: any, res: any) => {
-    const { code } = req.query;
-    if (!code) return res.status(400).json({ error: "Code required" });
-    
-    try {
-      const promo = await storage.getPromoCode(code as string);
-      if (!promo) return res.status(404).json({ error: "Not found" });
-      res.json({ promo });
-    } catch (err) {
-      res.status(500).json({ error: "Server error" });
-    }
-  });
-
-  app.get("/api/promo/my", async (req: any, res: any) => {
-    const userId = req.session?.userId;
-    if (!userId) return res.status(401).json({ error: "Unauthorized" });
-    
-    try {
-      const promos = await storage.getPromoCodesByOwner(userId);
-      res.json({ promo: promos[0] });
-    } catch (err) {
-      res.status(500).json({ error: "Server error" });
-    }
-  });
-
-  app.post("/api/promo", async (req: any, res: any) => {
-    const userId = req.session?.userId;
-    if (!userId) return res.status(401).json({ error: "Unauthorized" });
-    
-    const user = await storage.getUser(userId);
-    if (!user || (user.role !== 'youtuber' && user.role !== 'admin')) {
-      return res.status(403).json({ error: "Forbidden" });
-    }
-
-    const { code, discount } = req.body;
-    try {
-      const existing = await storage.getPromoCode(code);
-      if (existing) return res.status(400).json({ error: "Code already exists" });
-
-      const myPromos = await storage.getPromoCodesByOwner(userId);
-      if (myPromos.length >= 1 && user.role !== 'admin') {
-        return res.status(400).json({ error: "Limit reached" });
-      }
-
-      const promo = await storage.createPromoCode({
-        code: code.toUpperCase(),
-        discount,
-        ownerId: userId,
-        activations: 0,
-        successfulPurchases: 0,
-        totalSavings: 0
-      });
-      res.json({ promo });
-    } catch (err) {
-      res.status(500).json({ error: "Failed to create" });
-    }
-  });
-
-  app.delete("/api/promo/:id", async (req: any, res: any) => {
-    const userId = req.session?.userId;
-    if (!userId) return res.status(401).json({ error: "Unauthorized" });
-    
-    try {
-      const success = await storage.deletePromoCode(req.params.id);
-      res.json({ success });
-    } catch (err) {
-      res.status(500).json({ error: "Failed to delete" });
     }
   });
 

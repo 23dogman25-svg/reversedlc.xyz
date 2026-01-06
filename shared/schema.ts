@@ -8,12 +8,12 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(),
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
-  role: text("role").notNull().default("user"), // "user", "admin", "youtuber"
+  role: text("role").notNull().default("user"),
   subscription: text("subscription").notNull().default("none"),
-  subscriptionEnd: timestamp("subscription_end"),
+  subscriptionEnd: timestamp("subscription_end", { mode: 'string' }),
   hwid: text("hwid"),
   isBlocked: boolean("is_blocked").default(false),
-  createdAt: timestamp("created_at").defaultNow(),
+  createdAt: timestamp("created_at", { mode: 'string' }).default(sql`now()`),
 });
 
 export const plans = pgTable("plans", {

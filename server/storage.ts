@@ -1,5 +1,5 @@
 import { type User, type InsertUser, type Config, type InsertConfig, type Plan, type PromoCode, type SystemLog, users, configs, plans, promoCodes, systemLogs } from "@shared/schema";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
@@ -21,7 +21,7 @@ export interface IStorage {
   // Plans
   getAllPlans(): Promise<Plan[]>;
   getPlan(id: string): Promise<Plan | undefined>;
-  createPlan(plan: Plan): Promise<Plan>;
+  createPlan(plan: any): Promise<Plan>;
   updatePlan(id: string, updates: Partial<Plan>): Promise<Plan | undefined>;
   deletePlan(id: string): Promise<boolean>;
 
@@ -61,11 +61,10 @@ export class PostgresStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const result = await db.insert(users).values({
       ...insertUser,
-      hwid: null,
       role: 'user',
       subscription: 'none',
-      subscriptionEnd: null,
-      isBlocked: false
+      isBlocked: false,
+      createdAt: new Date().toISOString()
     }).returning();
     return result[0];
   }
@@ -115,7 +114,7 @@ export class PostgresStorage implements IStorage {
     return result[0];
   }
 
-  async createPlan(plan: Plan): Promise<Plan> {
+  async createPlan(plan: any): Promise<Plan> {
     const result = await db.insert(plans).values(plan).returning();
     return result[0];
   }
