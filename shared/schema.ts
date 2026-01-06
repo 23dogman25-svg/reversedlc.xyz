@@ -70,10 +70,46 @@ export const insertConfigSchema = createInsertSchema(configs).pick({
   data: true,
 });
 
+export const keys = pgTable("license_keys", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  key: text("key").notNull().unique(),
+  planId: varchar("plan_id").notNull(),
+  durationDays: integer("duration_days").notNull(),
+  isUsed: boolean("is_used").default(false),
+  usedBy: varchar("used_by"),
+  usedAt: timestamp("used_at", { mode: 'string' }),
+  createdAt: timestamp("created_at", { mode: 'string' }).default(sql`now()`),
+});
+
+export const insertKeySchema = createInsertSchema(keys).pick({
+  planId: true,
+  durationDays: true,
+});
+
+export type LicenseKey = typeof keys.$inferSelect;
+export type InsertKey = z.infer<typeof insertKeySchema>;
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Plan = typeof plans.$inferSelect;
 export type PromoCode = typeof promoCodes.$inferSelect;
 export type SystemLog = typeof systemLogs.$inferSelect;
 export type InsertConfig = z.infer<typeof insertConfigSchema>;
-export type Config = typeof configs.$inferSelect;
+export const keys = pgTable("license_keys", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  key: text("key").notNull().unique(),
+  planId: varchar("plan_id").notNull(),
+  durationDays: integer("duration_days").notNull(),
+  isUsed: boolean("is_used").default(false),
+  usedBy: varchar("used_by"),
+  usedAt: timestamp("used_at", { mode: 'string' }),
+  createdAt: timestamp("created_at", { mode: 'string' }).default(sql`now()`),
+});
+
+export const insertKeySchema = createInsertSchema(keys).pick({
+  planId: true,
+  durationDays: true,
+});
+
+export type LicenseKey = typeof keys.$inferSelect;
+export type InsertKey = z.infer<typeof insertKeySchema>;

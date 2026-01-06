@@ -1,5 +1,5 @@
-import { type User, type InsertUser, type Config, type InsertConfig, type Plan, type PromoCode, type SystemLog, users, configs, plans, promoCodes, systemLogs } from "@shared/schema";
-import { eq, desc } from "drizzle-orm";
+import { type User, type InsertUser, type Config, type InsertConfig, type Plan, type PromoCode, type SystemLog, type LicenseKey, users, configs, plans, promoCodes, systemLogs, keys } from "@shared/schema";
+import { eq, desc, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
@@ -32,6 +32,12 @@ export interface IStorage {
   createPromoCode(promo: any): Promise<PromoCode>;
   updatePromoCode(id: string, updates: any): Promise<PromoCode | undefined>;
   deletePromoCode(id: string): Promise<boolean>;
+
+  // License Keys
+  getKey(key: string): Promise<LicenseKey | undefined>;
+  getAllKeys(): Promise<LicenseKey[]>;
+  createKey(keyData: any): Promise<LicenseKey>;
+  updateKey(id: string, updates: Partial<LicenseKey>): Promise<LicenseKey | undefined>;
 
   // Logs
   createLog(log: any): Promise<SystemLog>;
@@ -156,6 +162,26 @@ export class PostgresStorage implements IStorage {
   async deletePromoCode(id: string): Promise<boolean> {
     const result = await db.delete(promoCodes).where(eq(promoCodes.id, id)).returning();
     return result.length > 0;
+  }
+
+  // License Keys
+  async getKey(key: string): Promise<LicenseKey | undefined> {
+    const result = await db.select().from(keys).where(eq(keys.key, key)).limit(1);
+    return result[0];
+  }
+
+  async getAllKeys(): Promise<LicenseKey[]> {
+    return await db.select().from(keys).orderBy(desc(keys.createdAt));
+  }
+
+  async createKey(keyData: any): Promise<LicenseKey> {
+    const result = await db.insert(keys).values(keyData).returning();
+    return result[0];
+  }
+
+  async updateKey(id: string, updates: Partial<LicenseKey>): Promise<LicenseKey | undefined> {
+    const result = await db.update(keys).set(updates).where(eq(keys.id, id)).returning();
+    return result[0];
   }
 
   // Logs
