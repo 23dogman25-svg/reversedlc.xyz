@@ -22,6 +22,8 @@ export default function Profile() {
   const [user, setUser] = useState<any>(null);
   const [configs, setConfigs] = useState<ConfigType[]>([]);
   const [loading, setLoading] = useState(false);
+  const [activateModal, setActivateModal] = useState(false);
+  const [keyInput, setKeyInput] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -117,6 +119,32 @@ export default function Profile() {
     }
   };
 
+  const handleActivate = async () => {
+    try {
+      const response = await fetch('/api/auth/activate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ key: keyInput }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        toast({ title: "Успех", description: data.message });
+        setActivateModal(false);
+        setKeyInput('');
+        const updatedUser = { ...user, subscription: data.subscription, subscriptionEnd: data.subscriptionEnd };
+        localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+        setUser(updatedUser);
+      } else {
+        const err = await response.json();
+        toast({ title: "Ошибка", description: err.error, variant: "destructive" });
+      }
+    } catch (err) {
+      toast({ title: "Ошибка", description: "Ошибка активации", variant: "destructive" });
+    }
+  };
+
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr);
     return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -178,8 +206,16 @@ export default function Profile() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <ActionButton icon={<Download className="w-5 h-5" />} label="Скачать лоадер" />
-                <ActionButton icon={<Key className="w-5 h-5" />} label="Активировать ключ" />
-                <ActionButton icon={<Clock className="w-5 h-5" />} label="Продлить доступ" />
+                <ActionButton 
+                  icon={<Key className="w-5 h-5" />} 
+                  label="Активировать ключ" 
+                  onClick={() => setActivateModal(true)}
+                />
+                <ActionButton 
+                  icon={<Clock className="w-5 h-5" />} 
+                  label="Продлить доступ" 
+                  onClick={() => window.location.href = '/purchase'}
+                />
               </div>
 
               <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -188,7 +224,7 @@ export default function Profile() {
                   <div className="flex items-center gap-2">
                     {(user.role === 'youtuber' || user.role === 'admin') && (
                       <button 
-                        onClick={() => window.location.href = '/profile/youtube'}
+                        onClick={() => window.location.href = '/youtube'}
                         className="p-1.5 rounded-lg bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-all mr-2"
                         title="YouTube Кабинет"
                       >
@@ -278,17 +314,50 @@ export default function Profile() {
           </div>
         </main>
       </div>
+
+      {activateModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
+          <div className="glass-panel p-8 max-w-md w-full border border-white/10 rounded-3xl bg-black/80 shadow-2xl scale-in">
+            <h3 className="text-2xl font-black uppercase tracking-tighter mb-4">Активация ключа</h3>
+            <p className="text-white/40 text-xs mb-6 uppercase font-bold tracking-widest">Введите лицензионный код (REV-XXXX-XXXX-XXXX)</p>
+            <input 
+              type="text"
+              value={keyInput}
+              onChange={(e) => setKeyInput(e.target.value)}
+              placeholder="REV-..."
+              className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-sm font-mono tracking-widest outline-none focus:ring-1 ring-white/20 mb-6"
+            />
+            <div className="flex gap-4">
+              <button 
+                onClick={handleActivate}
+                className="flex-1 py-4 bg-white text-black rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-neutral-200 transition-all active:scale-95"
+              >
+                Активировать
+              </button>
+              <button 
+                onClick={() => setActivateModal(false)}
+                className="px-6 py-4 bg-white/5 text-white/50 border border-white/10 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-white/10 transition-all active:scale-95"
+              >
+                Отмена
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-function ActionButton({ icon, label }: { icon: any, label: string }) {
+function ActionButton({ icon, label, onClick }: { icon: any, label: string, onClick?: () => void }) {
   return (
-    <button className="flex items-center justify-center gap-3 p-5 rounded-2xl bg-white/[0.03] border border-white/5 hover:bg-white/10 hover:border-white/20 transition-all group active:scale-[0.98]">
+    <button 
+      onClick={onClick}
+      className="flex items-center justify-center gap-3 p-5 rounded-2xl bg-white/[0.03] border border-white/5 hover:bg-white/10 hover:border-white/20 transition-all group active:scale-[0.98]"
+    >
       <div className="p-2.5 rounded-xl bg-white/5 group-hover:bg-white/10 group-hover:scale-110 transition-all text-white/70 group-hover:text-white shadow-lg">
         {icon}
       </div>
       <span className="font-bold uppercase tracking-tighter text-sm text-white/80 group-hover:text-white">{label}</span>
     </button>
-  )
+  );
 }

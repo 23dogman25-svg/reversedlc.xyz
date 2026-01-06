@@ -196,5 +196,51 @@ export async function registerRoutes(
     }
   });
 
+  // Activate license key
+  app.post("/api/auth/activate", async (req: any, res: any) => {
+    try {
+      const userId = req.session?.userId;
+      if (!userId) return res.status(401).json({ error: "Not authenticated" });
+
+      const { key } = req.body;
+      if (!key) return res.status(400).json({ error: "Key is required" });
+
+      const licenseKey = await storage.getKey(key);
+      if (!licenseKey || licenseKey.isUsed) {
+        return res.status(400).json({ error: "Invalid or already used key" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) return res.status(404).json({ error: "User not found" });
+
+      // Calculate new subscription end
+      const now = new Date();
+      let currentEnd = user.subscriptionEnd ? new Date(user.subscriptionEnd) : now;
+      if (currentEnd < now) currentEnd = now;
+
+      const newEnd = new Date(currentEnd.getTime() + licenseKey.durationDays * 24 * 60 * 60 * 1000);
+
+      await storage.updateUser(userId, {
+        subscription: licenseKey.planId,
+        subscriptionEnd: newEnd.toISOString()
+      });
+
+      await storage.updateKey(licenseKey.id, {
+        isUsed: true,
+        usedBy: userId,
+        usedAt: new Date().toISOString()
+      });
+
+      return res.json({ 
+        message: "Key activated successfully",
+        subscription: licenseKey.planId,
+        subscriptionEnd: newEnd.toISOString()
+      });
+    } catch (error) {
+      console.error("Activation error:", error);
+      return res.status(500).json({ error: "Internal error" });
+    }
+  });
+
   return httpServer;
 }

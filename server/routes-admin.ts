@@ -1,7 +1,60 @@
 import type { Express } from "express";
 import { storage } from "./storage";
+import { nanoid } from "nanoid";
 
 export async function registerAdminRoutes(app: Express) {
+  // ... (keep existing user routes)
+
+  // License Keys Management
+  app.get("/api/admin/keys", async (req: any, res: any) => {
+    try {
+      const userId = req.session?.userId;
+      const user = await storage.getUser(userId);
+      if (!user || user.role !== "admin") return res.status(403).json({ error: "Unauthorized" });
+
+      const allKeys = await storage.getAllKeys();
+      return res.json({ keys: allKeys });
+    } catch (error) {
+      return res.status(500).json({ error: "Internal error" });
+    }
+  });
+
+  app.post("/api/admin/keys/generate", async (req: any, res: any) => {
+    try {
+      const userId = req.session?.userId;
+      const user = await storage.getUser(userId);
+      if (!user || user.role !== "admin") return res.status(403).json({ error: "Unauthorized" });
+
+      const { planId, durationDays } = req.body;
+      if (!planId || !durationDays) return res.status(400).json({ error: "Missing data" });
+
+      // Format: REV-XXXX-XXXX-XXXX
+      const generateSegment = (len: number) => {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        let result = "";
+        for (let i = 0; i < len; i++) {
+          result += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return result;
+      };
+
+      const keyString = `REV-${generateSegment(4)}-${generateSegment(4)}-${generateSegment(4)}`;
+
+      const newKey = await storage.createKey({
+        key: keyString,
+        planId,
+        durationDays: parseInt(durationDays),
+        isUsed: false
+      });
+
+      return res.status(201).json({ key: newKey });
+    } catch (error) {
+      console.error("Key generation error:", error);
+      return res.status(500).json({ error: "Internal error" });
+    }
+  });
+
+  // Keep existing routes...
   // Get all users (admin only)
   app.get("/api/admin/users", async (req: any, res: any) => {
     try {
