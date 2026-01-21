@@ -1,4 +1,19 @@
-import { type User, type InsertUser, type Config, type InsertConfig, type Plan, type PromoCode, type SystemLog, type LicenseKey, users, configs, plans, promoCodes, systemLogs, keys } from "@shared/schema";
+import { 
+  type User, 
+  type InsertUser, 
+  type Config, 
+  type InsertConfig, 
+  type Plan, 
+  type PromoCode, 
+  type SystemLog, 
+  type LicenseKey, 
+  users, 
+  configs, 
+  plans, 
+  promoCodes, 
+  systemLogs, 
+  keys 
+} from "@shared/schema";
 import { eq, desc, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
@@ -17,7 +32,7 @@ export interface IStorage {
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
   getAllUsers(): Promise<User[]>;
   deleteUser(id: string): Promise<boolean>;
-  
+
   // Plans
   getAllPlans(): Promise<Plan[]>;
   getPlan(id: string): Promise<Plan | undefined>;
@@ -26,12 +41,14 @@ export interface IStorage {
   deletePlan(id: string): Promise<boolean>;
 
   // Promo Codes
-  getPromoCode(code: string): Promise<PromoCode | undefined>;
-  getPromoCodesByOwner(ownerId: string): Promise<PromoCode[]>;
-  getAllPromoCodes(): Promise<PromoCode[]>;
-  createPromoCode(promo: any): Promise<PromoCode>;
+  getPromoCode(id: string): Promise<PromoCode | undefined>;
+  getPromoByCode(code: string): Promise<PromoCode | undefined>; // Поиск по строке кода
+  getPromoByOwner(ownerId: string): Promise<PromoCode | undefined>;
+  getAllPromos(): Promise<PromoCode[]>;
+  createPromo(promo: any): Promise<PromoCode>;
   updatePromoCode(id: string, updates: any): Promise<PromoCode | undefined>;
-  deletePromoCode(id: string): Promise<boolean>;
+  updatePromoStats(id: string, stats: { activations?: number, successfulPurchases?: number, totalSavings?: number }): Promise<PromoCode | undefined>; // Обновление статистики
+  deletePromo(id: string, ownerId: string): Promise<boolean>;
 
   // License Keys
   getKey(key: string): Promise<LicenseKey | undefined>;
@@ -101,7 +118,7 @@ export class PostgresStorage implements IStorage {
   }
 
   async deleteConfig(id: string, userId: string): Promise<boolean> {
-    const result = await db.delete(configs).where(eq(configs.id, id)).returning();
+    const result = await db.delete(configs).where(and(eq(configs.id, id), eq(configs.userId, userId))).returning();
     return result.length > 0;
   }
 
@@ -135,22 +152,33 @@ export class PostgresStorage implements IStorage {
     return result.length > 0;
   }
 
-  // Promo Codes
-  async getPromoCode(code: string): Promise<PromoCode | undefined> {
-    const result = await db.select().from(promoCodes).where(eq(promoCodes.code, code)).limit(1);
+  // Promo Codes (С новыми методами)
+  async getPromoCode(id: string): Promise<PromoCode | undefined> {
+    const result = await db.select().from(promoCodes).where(eq(promoCodes.id, id)).limit(1);
     return result[0];
   }
 
-  async getPromoCodesByOwner(ownerId: string): Promise<PromoCode[]> {
-    return await db.select().from(promoCodes).where(eq(promoCodes.ownerId, ownerId));
+  async getPromoByCode(code: string): Promise<PromoCode | undefined> {
+    const result = await db.select().from(promoCodes).where(eq(promoCodes.code, code.toUpperCase())).limit(1);
+    return result[0];
   }
 
-  async getAllPromoCodes(): Promise<PromoCode[]> {
+  async getPromoByOwner(ownerId: string): Promise<PromoCode | undefined> {
+    const result = await db.select().from(promoCodes).where(eq(promoCodes.ownerId, ownerId)).limit(1);
+    return result[0];
+  }
+
+  async getAllPromos(): Promise<PromoCode[]> {
     return await db.select().from(promoCodes);
   }
 
-  async createPromoCode(promo: any): Promise<PromoCode> {
-    const result = await db.insert(promoCodes).values(promo).returning();
+  async createPromo(promo: any): Promise<PromoCode> {
+    const result = await db.insert(promoCodes).values({
+      ...promo,
+      activations: 0,
+      totalSavings: 0,
+      successfulPurchases: 0
+    }).returning();
     return result[0];
   }
 
@@ -159,8 +187,17 @@ export class PostgresStorage implements IStorage {
     return result[0];
   }
 
-  async deletePromoCode(id: string): Promise<boolean> {
-    const result = await db.delete(promoCodes).where(eq(promoCodes.id, id)).returning();
+  // Обновление только статистики (для трекинга покупок)
+  async updatePromoStats(id: string, stats: { activations?: number, successfulPurchases?: number, totalSavings?: number }): Promise<PromoCode | undefined> {
+    const result = await db.update(promoCodes)
+      .set(stats)
+      .where(eq(promoCodes.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deletePromo(id: string, ownerId: string): Promise<boolean> {
+    const result = await db.delete(promoCodes).where(and(eq(promoCodes.id, id), eq(promoCodes.ownerId, ownerId))).returning();
     return result.length > 0;
   }
 
@@ -175,7 +212,10 @@ export class PostgresStorage implements IStorage {
   }
 
   async createKey(keyData: any): Promise<LicenseKey> {
-    const result = await db.insert(keys).values(keyData).returning();
+    const result = await db.insert(keys).values({
+      ...keyData,
+      createdAt: new Date().toISOString()
+    }).returning();
     return result[0];
   }
 

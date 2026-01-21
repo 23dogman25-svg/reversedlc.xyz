@@ -1,73 +1,19 @@
 import type { Express } from "express";
 import { storage } from "./storage";
-import { nanoid } from "nanoid";
 
-export async function registerAdminRoutes(app: Express) {
-  // ... (keep existing user routes)
+export function registerAdminRoutes(app: Express) {
+  // Проверка на админа (хелпер внутри)
+  const isAdmin = async (req: any, res: any, next: any) => {
+    const userId = req.session?.userId;
+    if (!userId) return res.status(401).json({ error: "Not authenticated" });
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") return res.status(403).json({ error: "Forbidden" });
+    next();
+  };
 
-  // License Keys Management
-  app.get("/api/admin/keys", async (req: any, res: any) => {
+  // 1. Получить всех пользователей
+  app.get("/api/admin/users", isAdmin, async (req: any, res: any) => {
     try {
-      const userId = req.session?.userId;
-      const user = await storage.getUser(userId);
-      if (!user || user.role !== "admin") return res.status(403).json({ error: "Unauthorized" });
-
-      const allKeys = await storage.getAllKeys();
-      return res.json({ keys: allKeys });
-    } catch (error) {
-      return res.status(500).json({ error: "Internal error" });
-    }
-  });
-
-  app.post("/api/admin/keys/generate", async (req: any, res: any) => {
-    try {
-      const userId = req.session?.userId;
-      const user = await storage.getUser(userId);
-      if (!user || user.role !== "admin") return res.status(403).json({ error: "Unauthorized" });
-
-      const { planId, durationDays } = req.body;
-      if (!planId || !durationDays) return res.status(400).json({ error: "Missing data" });
-
-      // Format: REV-XXXX-XXXX-XXXX
-      const generateSegment = (len: number) => {
-        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-        let result = "";
-        for (let i = 0; i < len; i++) {
-          result += chars.charAt(Math.floor(Math.random() * chars.length));
-        }
-        return result;
-      };
-
-      const keyString = `REV-${generateSegment(4)}-${generateSegment(4)}-${generateSegment(4)}`;
-
-      const newKey = await storage.createKey({
-        key: keyString,
-        planId,
-        durationDays: parseInt(durationDays),
-        isUsed: false
-      });
-
-      return res.status(201).json({ key: newKey });
-    } catch (error) {
-      console.error("Key generation error:", error);
-      return res.status(500).json({ error: "Internal error" });
-    }
-  });
-
-  // Keep existing routes...
-  // Get all users (admin only)
-  app.get("/api/admin/users", async (req: any, res: any) => {
-    try {
-      const userId = req.session?.userId;
-      if (!userId) {
-        return res.status(401).json({ error: "Not authenticated" });
-      }
-
-      const user = await storage.getUser(userId);
-      if (!user || user.role !== "admin") {
-        return res.status(403).json({ error: "Not authorized" });
-      }
-
       const allUsers = await storage.getAllUsers();
       const sanitized = allUsers.map(u => ({
         id: u.id,
@@ -75,67 +21,92 @@ export async function registerAdminRoutes(app: Express) {
         email: u.email,
         role: u.role,
         subscription: u.subscription,
+        subscriptionEnd: u.subscriptionEnd,
       }));
-
       return res.json({ users: sanitized });
     } catch (error) {
-      console.error("Get users error:", error);
       return res.status(500).json({ error: "Internal server error" });
     }
   });
 
-  // Update user (admin only)
-  app.patch("/api/admin/users/:id", async (req: any, res: any) => {
+  // 2. Обновить роль или подписку юзера
+  app.patch("/api/admin/users/:id", isAdmin, async (req: any, res: any) => {
     try {
-      const userId = req.session?.userId;
-      if (!userId) {
-        return res.status(401).json({ error: "Not authenticated" });
-      }
-
-      const admin = await storage.getUser(userId);
-      if (!admin || admin.role !== "admin") {
-        return res.status(403).json({ error: "Not authorized" });
-      }
-
       const { role, subscription } = req.body;
-      const updates: any = {};
-      if (role) updates.role = role;
-      if (subscription) updates.subscription = subscription;
-
-      const updated = await storage.updateUser(req.params.id, updates);
-      if (!updated) {
-        return res.status(404).json({ error: "User not found" });
-      }
-
+      const updated = await storage.updateUser(req.params.id, { role, subscription });
+      if (!updated) return res.status(404).json({ error: "User not found" });
       return res.json({ user: updated });
     } catch (error) {
-      console.error("Update user error:", error);
-      return res.status(500).json({ error: "Internal server error" });
+      return res.status(500).json({ error: "Update failed" });
     }
   });
 
-  // Delete user (admin only)
-  app.delete("/api/admin/users/:id", async (req: any, res: any) => {
+  // 3. Удалить юзера
+  app.delete("/api/admin/users/:id", isAdmin, async (req: any, res: any) => {
     try {
-      const userId = req.session?.userId;
-      if (!userId) {
-        return res.status(401).json({ error: "Not authenticated" });
-      }
-
-      const admin = await storage.getUser(userId);
-      if (!admin || admin.role !== "admin") {
-        return res.status(403).json({ error: "Not authorized" });
-      }
-
       const deleted = await storage.deleteUser(req.params.id);
-      if (!deleted) {
-        return res.status(404).json({ error: "User not found" });
-      }
-
+      if (!deleted) return res.status(404).json({ error: "User not found" });
       return res.json({ message: "User deleted" });
     } catch (error) {
-      console.error("Delete user error:", error);
-      return res.status(500).json({ error: "Internal server error" });
+      return res.status(500).json({ error: "Delete failed" });
+    }
+  });
+
+  // 4. Получить все лицензионные ключи
+  app.get("/api/admin/keys", isAdmin, async (req: any, res: any) => {
+    try {
+      const allKeys = await storage.getAllKeys();
+      return res.json({ keys: allKeys });
+    } catch (error) {
+      return res.status(500).json({ error: "Internal error" });
+    }
+  });
+
+  // 5. ГЕНЕРАЦИЯ КЛЮЧЕЙ (с поддержкой количества)
+  app.post("/api/admin/keys/generate", isAdmin, async (req: any, res: any) => {
+    try {
+      const { planId, durationDays, count } = req.body;
+      const amount = parseInt(count) || 1;
+
+      if (!planId || !durationDays) {
+        return res.status(400).json({ error: "Missing planId or durationDays" });
+      }
+
+      const generateSegment = (len: number) => {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        let result = "";
+        for (let i = 0; i < len; i++) {
+          result += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return result;
+      };
+
+      const newKeys = [];
+      for (let i = 0; i < amount; i++) {
+        const keyString = `REV-${generateSegment(4)}-${generateSegment(4)}-${generateSegment(4)}`;
+        const key = await storage.createKey({
+          key: keyString,
+          planId,
+          durationDays: parseInt(durationDays),
+          isUsed: false
+        });
+        newKeys.push(key);
+      }
+
+      return res.status(201).json({ keys: newKeys });
+    } catch (error) {
+      console.error("Key gen error:", error);
+      return res.status(500).json({ error: "Generation failed" });
+    }
+  });
+
+  // 6. Получить все промокоды (админ)
+  app.get("/api/admin/promos", isAdmin, async (req: any, res: any) => {
+    try {
+      const promos = await storage.getAllPromos();
+      return res.json({ promos });
+    } catch (error) {
+      return res.status(500).json({ error: "Internal error" });
     }
   });
 }

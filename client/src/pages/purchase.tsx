@@ -1,206 +1,255 @@
 import Header from "@/components/Header";
-import { Check, Zap, Crown, ExternalLink } from "lucide-react";
+import { Check, Zap, Crown, ExternalLink, Ticket, ShieldCheck, CreditCard, Sparkles, Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useToast } from "@/hooks/use-toast";
 
-// Типизация для валют
 type Currency = 'EUR' | 'RUB' | 'UAH';
 
 const CURRENCY_DATA = {
-  EUR: { symbol: '€', rate: 1, label: 'EUR' },
-  RUB: { symbol: '₽', rate: 100, label: 'RUB' }, 
-  UAH: { symbol: '₴', rate: 40, label: 'UAH' }   
+  EUR: { symbol: '€', label: 'EUR' },
+  RUB: { symbol: '₽', label: 'RUB' }, 
+  UAH: { symbol: '₴', label: 'UAH' }   
 };
 
 const FUNPAY_URL = "https://funpay.com/users/17812205/";
 
+// Твой оригинальный массив продуктов
 const products = [
-  {
-    id: 1,
-    name: "30-дневная подписка",
-    description: "Полный доступ на месяц с поддержкой и обновлениями",
-    priceBase: 1.99,
-    duration: "30 дней",
-    features: ["Полный доступ", "Обновления"],
-    icon: Zap,
-    highlighted: false
+  { 
+    id: 1, 
+    name: "30 ДНЕЙ", 
+    description: "Полный доступ на месяц", 
+    priceBase: 1.99, // Цена в EUR (базовая)
+    duration: "МЕСЯЦ", 
+    features: ["Все функции", "Тех. поддержка", "Обновления"], 
+    icon: Zap, 
+    highlighted: false 
   },
-  {
-    id: 2,
-    name: "180-дневная подписка",
-    description: "Оптимальное соотношение цены и срока действия",
-    priceBase: 5.99,
-    duration: "180 дней",
-    features: ["Полный доступ", "Ранний доступ к обновлениям"],
-    icon: Crown,
-    highlighted: true
+  { 
+    id: 2, 
+    name: "180 ДНЕЙ", 
+    description: "Оптимальный выбор для игрока", 
+    priceBase: 5.99, 
+    duration: "ПОЛГОДА", 
+    features: ["Бета-билды", "Приоритет", "Скидка 20%"], 
+    icon: Crown, 
+    highlighted: true 
   },
-  {
-    id: 3,
-    name: "Пожизненный доступ",
-    description: "Один раз купить - навсегда пользоваться",
-    priceBase: 9.99,
-    duration: "Навсегда",
-    features: ["Эксклюзивные рп и кфг"],
-    icon: Crown,
-    highlighted: false
+  { 
+    id: 3, 
+    name: "Навсегда", 
+    description: "Пожизненный доступ к софту", 
+    priceBase: 9.99, 
+    duration: "НАВСЕГДА", 
+    features: ["Роль в Discord", "Эксклюзив", "Безлимит"], 
+    icon: ShieldCheck, 
+    highlighted: false 
   },
-  {
-    id: 4,
-    name: "Сброс HWID",
-    description: "Переопределите вашу информацию железа",
-    priceBase: 0.99,
-    duration: "Одноразово",
-    features: ["Полный сброс HWID", "Мгновенная активация", "Поддержка"],
-    icon: Zap,
-    highlighted: false
+  { 
+    id: 4, 
+    name: "HWID RESET", 
+    description: "Сброс привязки вашего ПК", 
+    priceBase: 0.99, 
+    duration: "РАЗОВО", 
+    features: ["Мгновенно", "Автоматически", "24/7"], 
+    icon: CreditCard, 
+    highlighted: false 
   }
 ];
 
 export default function Purchase() {
-  const [currency, setCurrency] = useState<Currency>('EUR');
+  const [currency, setCurrency] = useState<Currency>('RUB');
+  const [rates, setRates] = useState({ RUB: 95, UAH: 45 });
+  const [promo, setPromo] = useState("");
+  const [discount, setDiscount] = useState(0); // Скидка в долях (0.05 = 5%)
+  const [loadingPromo, setLoadingPromo] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     setMounted(true);
+    // Обновление курсов валют
+    fetch('https://open.er-api.com/v6/latest/EUR')
+      .then(res => res.json())
+      .then(data => data.rates && setRates({ RUB: data.rates.RUB, UAH: data.rates.UAH }))
+      .catch(() => console.log("Курсы валют не загружены, используем дефолт"));
   }, []);
 
-  const handleBuy = () => {
-    // Проверка localStorage только на клиенте
-    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+  // ЛОГИКА ПРОВЕРКИ ПРОМОКОДА
+  useEffect(() => {
+    const checkPromo = async () => {
+      const cleanPromo = promo.trim().toUpperCase();
+      if (cleanPromo.length < 3) {
+        setDiscount(0);
+        return;
+      }
+      setLoadingPromo(true);
+      try {
+        const res = await fetch(`/api/promo/check?code=${cleanPromo}`);
+        if (res.ok) {
+          const data = await res.json();
+          // Если в базе лежит "5", устанавливаем 0.05
+          setDiscount(Number(data.discount) / 100);
+        } else {
+          setDiscount(0);
+        }
+      } catch (e) {
+        setDiscount(0);
+      }
+      setLoadingPromo(false);
+    };
 
-    if (!isLoggedIn) {
-      window.location.href = '/signin';
+    const timer = setTimeout(checkPromo, 600);
+    return () => clearTimeout(timer);
+  }, [promo]);
+
+  // ФУНКЦИЯ ПОКУПКИ С ТРЕКИНГОМ
+  const handleBuy = async (productName: string) => {
+    const userJson = localStorage.getItem('currentUser');
+    if (!userJson) {
+      toast({ title: "Ошибка", description: "Войдите в систему", variant: "destructive" });
       return;
+    }
+
+    if (discount > 0 && promo) {
+      try {
+        await fetch('/api/promo/track-click', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: promo.toUpperCase() })
+        });
+      } catch (e) {
+        console.error("Ошибка записи статистики");
+      }
     }
     window.open(FUNPAY_URL, '_blank');
   };
 
-  const formatPrice = (priceBase: number) => {
-    const { symbol, rate } = CURRENCY_DATA[currency];
-    const finalPrice = priceBase * rate;
-    return `${symbol}${finalPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  // ФУНКЦИЯ РАСЧЕТА ЦЕНЫ (Главное исправление)
+  const getFormattedPrice = (priceBase: number) => {
+    const rate = currency === 'EUR' ? 1 : rates[currency as 'RUB' | 'UAH'];
+    // Считаем: (Базовая цена * Курс) * (1 - Скидка)
+    const finalPrice = (priceBase * rate) * (1 - discount);
+
+    return `${CURRENCY_DATA[currency].symbol}${finalPrice.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
   };
 
   if (!mounted) return null;
 
   return (
-    // 1. Устанавливаем твой фон background.png
-    <div 
-      className="min-h-screen w-full flex flex-col text-white relative"
-      style={{
-        backgroundImage: "url('/img/background.png')", // Путь согласно твоему скриншоту
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundAttachment: 'fixed', // Чтобы фон стоял на месте при скролле
-        backgroundRepeat: 'no-repeat'
-      }}
-    >
-      {/* 2. Добавляем затемнение (Overlay), чтобы текст читался */}
-      <div className="absolute inset-0 bg-black/70 z-0" />
+    <div className="min-h-screen w-full bg-[#030303] text-white selection:bg-white selection:text-black font-sans overflow-x-hidden">
+      <div className="fixed inset-0 z-0 opacity-30 pointer-events-none" style={{ backgroundImage: "url('/img/background.png')", backgroundSize: 'cover' }} />
+      <div className="fixed inset-0 bg-gradient-to-b from-black/0 via-[#030303]/90 to-[#030303] z-0" />
 
-      {/* 3. Контент оборачиваем в z-10, чтобы он был НАД затемнением */}
-      <div className="relative z-10 flex flex-col min-h-screen w-full">
+      <div className="relative z-10 flex flex-col w-full">
         <Header />
 
-        <main className="flex-1 pt-24 pb-20 px-6 md:px-12">
-          <div className="max-w-6xl mx-auto">
+        <main className="pt-44 pb-32 px-6">
+          <div className="max-w-7xl mx-auto">
 
-            {/* Заголовок и валюты */}
-            <div className="text-center mb-16 animate-in-up">
-              <h1 className="text-4xl md:text-6xl font-bold mb-4 tracking-tighter">МАГАЗИН</h1>
-              <p className="text-lg text-white/50 mb-8">Оплата производится через проверенную площадку FunPay</p>
+            {/* Заголовок */}
+            <div className="text-center mb-24 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+              <div className="inline-block px-4 py-1.5 mb-6 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
+                <span className="text-[10px] font-black tracking-[0.3em] uppercase opacity-50">Лицензионные ключи</span>
+              </div>
+              <h1 className="text-6xl md:text-9xl font-black tracking-[-0.05em] uppercase italic mb-6 leading-none">
+                ТАРИФЫ <span className="text-white/20">DLC</span>
+              </h1>
+            </div>
 
-              <div className="inline-flex p-1 bg-white/5 border border-white/10 rounded-xl backdrop-blur-md">
+            {/* Панель управления (Валюты + Промокод) */}
+            <div className="flex flex-col md:flex-row items-center justify-center gap-6 mb-20">
+              <div className="p-1 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-md flex items-center">
                 {(Object.keys(CURRENCY_DATA) as Currency[]).map((cur) => (
                   <button
                     key={cur}
                     onClick={() => setCurrency(cur)}
-                    className={`px-6 py-2 rounded-lg text-sm font-bold transition-all ${
-                      currency === cur 
-                      ? 'bg-white text-black shadow-lg' 
-                      : 'text-white/40 hover:text-white/70'
+                    className={`px-8 py-3.5 rounded-xl text-[10px] font-black tracking-widest transition-all duration-300 ${
+                      currency === cur ? 'bg-white text-black shadow-[0_0_20px_rgba(255,255,255,0.2)]' : 'text-white/30 hover:text-white'
                     }`}
                   >
-                    {CURRENCY_DATA[cur].label}
+                    {cur}
                   </button>
                 ))}
+              </div>
+
+              <div className="relative group">
+                <div className={`absolute inset-0 bg-white/10 blur-xl rounded-2xl transition-opacity duration-500 ${discount > 0 ? 'opacity-20' : 'opacity-0'}`} />
+                <input
+                  type="text"
+                  placeholder="ПРОМОКОД"
+                  value={promo}
+                  onChange={(e) => setPromo(e.target.value.toUpperCase())}
+                  className={`relative bg-white/5 border rounded-2xl px-12 py-4 text-[11px] font-black uppercase tracking-[0.2em] focus:outline-none transition-all duration-500 w-[280px] ${
+                    discount > 0 ? 'border-green-500/50 text-green-500 bg-green-500/5' : 'border-white/10 focus:border-white/30'
+                  }`}
+                />
+                <div className="absolute left-4 top-1/2 -translate-y-1/2">
+                  {loadingPromo ? <Loader2 className="w-4 h-4 animate-spin opacity-30" /> : <Ticket className={`w-4 h-4 ${discount > 0 ? 'text-green-500' : 'opacity-20'}`} />}
+                </div>
+                {discount > 0 && (
+                  <div className="absolute -top-3 -right-3 bg-green-500 text-black text-[9px] font-black px-2 py-1 rounded-lg animate-bounce">
+                    -{discount * 100}%
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Сетка товаров */}
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-              {products.map((product, idx) => {
-                const Icon = product.icon;
-                return (
-                  <div
-                    key={product.id}
-                    className={`glass-panel glow-hover p-6 relative overflow-hidden flex flex-col ${delay(idx)} animate-in-up
-                      ${product.highlighted ? 'ring-2 ring-white/30 bg-white/[0.08]' : 'border border-white/10'}
-                      backdrop-blur-md bg-black/20
-                    `}
-                  >
-                    {product.highlighted && (
-                      <div className="absolute top-4 right-4 px-3 py-1 bg-white/10 border border-white/20 rounded-full text-[10px] font-black text-white tracking-widest">
-                        TOP
-                      </div>
-                    )}
-
-                    <div className="flex items-center justify-between mb-6">
-                      <h3 className="text-lg font-bold text-white uppercase tracking-tight">{product.name}</h3>
-                      <Icon className="w-5 h-5 text-white/40" />
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-24">
+              {products.map((product) => (
+                <div
+                  key={product.id}
+                  className={`relative group p-10 rounded-[3rem] transition-all duration-700 ${
+                    product.highlighted 
+                      ? 'bg-white text-black scale-105 shadow-[0_40px_80px_rgba(255,255,255,0.1)]' 
+                      : 'bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] hover:border-white/20'
+                  }`}
+                >
+                  <div className="flex justify-between items-start mb-12">
+                    <div className={`p-4 rounded-2xl transition-transform duration-500 group-hover:scale-110 ${product.highlighted ? 'bg-black/5' : 'bg-white/5'}`}>
+                      <product.icon className={`w-6 h-6 ${product.highlighted ? 'text-black' : 'text-white'}`} />
                     </div>
-
-                    <p className="text-sm text-white/40 mb-6 h-12 leading-tight">{product.description}</p>
-
-                    <div className="mb-6 pb-6 border-b border-white/5">
-                      <span className="text-3xl font-black text-white">
-                        {formatPrice(product.priceBase)}
-                      </span>
-                      <span className="text-white/30 ml-2 text-xs uppercase">{product.duration}</span>
-                    </div>
-
-                    <ul className="space-y-3 mb-8 flex-1">
-                      {product.features.map((feature, i) => (
-                        <li key={i} className="flex items-center gap-3 text-sm">
-                          <Check className="w-3.5 h-3.5 text-white/80 flex-shrink-0" />
-                          <span className="text-white/60">{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <button
-                      onClick={handleBuy}
-                      className={`w-full py-4 rounded-xl flex items-center justify-center gap-2 font-bold transition-all uppercase text-xs tracking-widest ${
-                        product.highlighted 
-                        ? 'bg-white text-black hover:bg-neutral-200' 
-                        : 'bg-white/5 text-white border border-white/10 hover:bg-white/10'
-                      }`}
-                    >
-                      Купить на FunPay
-                      <ExternalLink className="w-3 h-3" />
-                    </button>
+                    <span className={`text-[10px] font-black uppercase tracking-widest opacity-40`}>{product.duration}</span>
                   </div>
-                );
-              })}
-            </div>
 
-            {/* Инфо-блок */}
-            <div className="glass-panel p-8 border border-white/10 text-center max-w-2xl mx-auto backdrop-blur-md bg-black/30">
-              <h3 className="text-xl font-bold mb-2">Как происходит оплата?</h3>
-              <p className="text-white/50 text-sm">
-                После нажатия кнопки вы будете перенаправлены на наш профиль FunPay. 
-                Выберите нужный товар в списке лотов, оплатите его, и мы мгновенно выдадим вам ключ и активируем подписку.
-              </p>
-            </div>
+                  <div className="space-y-2 mb-8">
+                    <h3 className="text-3xl font-black italic uppercase tracking-tighter leading-tight">{product.name}</h3>
+                    <p className={`text-[10px] font-bold uppercase tracking-wide opacity-40`}>{product.description}</p>
+                  </div>
 
+                  <div className="mb-12">
+                    <div className="text-5xl font-black italic tracking-tighter flex items-center gap-2">
+                      {getFormattedPrice(product.priceBase)}
+                      {discount > 0 && <Sparkles className="w-5 h-5 text-green-500 animate-pulse" />}
+                    </div>
+                  </div>
+
+                  <div className="space-y-4 mb-12">
+                    {product.features.map((feature, idx) => (
+                      <div key={idx} className="flex items-center gap-3">
+                        <div className={`w-1.5 h-1.5 rounded-full ${product.highlighted ? 'bg-black/20' : 'bg-white/20'}`} />
+                        <span className="text-[10px] font-black uppercase tracking-widest opacity-60">{feature}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <button
+                    onClick={() => handleBuy(product.name)}
+                    className={`w-full py-6 rounded-[1.5rem] flex items-center justify-center gap-3 font-black text-[10px] tracking-[0.2em] transition-all duration-300 active:scale-95 ${
+                      product.highlighted 
+                        ? 'bg-black text-white hover:bg-neutral-800' 
+                        : 'bg-white text-black hover:shadow-[0_20px_40px_rgba(255,255,255,0.1)]'
+                    }`}
+                  >
+                    КУПИТЬ <ExternalLink className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
         </main>
       </div>
     </div>
   );
-}
-
-function delay(idx: number) {
-  const delays = ['delay-100', 'delay-200', 'delay-300', 'delay-400'];
-  return delays[idx % 4];
 }

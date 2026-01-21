@@ -1,129 +1,109 @@
 import Header from "@/components/Header";
-import { ChevronDown } from "lucide-react";
-import { useState, useEffect } from "react";
+import { ChevronDown, Shield, Zap, Info, HelpCircle, Terminal, Download } from "lucide-react";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
-const faqs = [
+const faqData = [
   {
-    question: "Как запустить клиент?",
-    answer: "Скачайте лоадер, запустите его, нажмите Запуск. Клиент автоматически загрузится и запустится. Требуется Java 21.0.9+10."
+    category: "Запуск",
+    icon: Download,
+    questions: [
+      { q: "Как правильно запустить софт?", a: "Скачайте лоадер, распакуйте в отдельную папку, запустите от имени администратора и введите ваш лицензионный ключ." },
+      { q: "Нужна ли флешка для запуска?", a: "Нет, наш софт использует виртуальную файловую систему, флешка не требуется." }
+    ]
   },
   {
-    question: "Как активировать ключ?",
-    answer: "В профиле нажмите кнопку 'Activate Key' и введите лицензионный ключ. Система автоматически проверит ключ и активирует вашу подписку. Ключ будет привязан к вашему аккаунту."
+    category: "Безопасность",
+    icon: Shield,
+    questions: [
+      { q: "Есть ли риск бана?", a: "Любой софт — это риск. Однако наши методы обхода Kernel-уровня сводят риск детекта к минимуму." },
+      { q: "Что такое Stream Proof?", a: "Это технология, которая полностью скрывает меню и визуалы чита на видео или стриме в Discord/OBS." }
+    ]
   },
   {
-    question: "Безопасно ли это использовать?",
-    answer: "Reverse DLC разработан с использованием самых современных технологий защиты. Мы гарантируем приватность ваших данных, но как всегда, используйте на свой риск. Рекомендуем использовать твинк аккаунт."
-  },
-  {
-    question: "Какова длительность подписки?",
-    answer: "Мы предлагаем подписки на 30 дней, 180 дней и пожизненный доступ. Все актуальные цены в локальной валюте вы можете найти на странице магазина."
-  },
-  {
-    question: "Как загрузить конфиг?",
-    answer: "После первого запуска клиента перейдите в папку Reverse DLC/configs и скопируйте туда ваши конфиг-файлы (.cfg). Они будут автоматически загружены в клиент."
-  },
-  {
-    question: "Поддерживается ли обновление?",
-    answer: "Да! Все обновления загружаются автоматически. Вы всегда получаете последнюю версию клиента с новыми функциями и улучшениями безопасности."
-  },
-  {
-    question: "Как обратиться в поддержку?",
-    answer: "Присоединитесь к нашему Discord серверу и создайте тикет в канале #support. Наша команда ответит вам в течение 24 часов. Также можно написать в Telegram."
-  },
-  {
-    question: "Можно ли вернуть деньги?",
-    answer: "Да, мы предоставляем гарантию возврата денег в течение 7 дней, если вы не довольны. Свяжитесь со службой поддержки в Discord, и мы обработаем ваш возврат."
+    category: "Оплата",
+    icon: Zap,
+    questions: [
+      { q: "Как активировать подписку?", a: "После оплаты вы получите ключ. Введите его во вкладке 'Profile' на сайте или прямо в лоадере." },
+      { q: "Можно ли заморозить время?", a: "Заморозка доступна только для Lifetime и 180-дневных подписок один раз в месяц." }
+    ]
   }
 ];
 
 export default function FAQ() {
-  const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return null;
+  const [activeTab, setActiveTab] = useState(0);
 
   return (
-    // Используем тот же фон и параметры, что на главной
-    <div 
-      className="min-h-screen w-full flex flex-col text-white relative"
-      style={{
-        backgroundImage: "url('/img/background.png')",
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundAttachment: 'fixed',
-        backgroundRepeat: 'no-repeat'
-      }}
-    >
-      {/* Затемняющий слой (Overlay) */}
-      <div className="absolute inset-0 bg-black/70 z-0" />
+    <div className="min-h-screen bg-[#030303] text-white">
+      <Header />
 
-      {/* Контент поверх фона */}
-      <div className="relative z-10 flex flex-col min-h-screen w-full">
-        <Header />
+      {/* Эффект свечения на фоне */}
+      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-blue-600/5 blur-[120px] pointer-events-none" />
 
-        <main className="flex-1 pt-32 pb-20 px-6 md:px-12">
-          <div className="max-w-3xl mx-auto">
+      <main className="relative z-10 pt-44 pb-20 px-6 max-w-6xl mx-auto">
+        <div className="mb-20 text-center">
+          <h1 className="text-6xl md:text-8xl font-black uppercase tracking-tighter italic mb-4">
+            REVERSE <span className="text-blue-500">FAQ</span>
+          </h1>
+          <p className="text-white/20 font-bold tracking-[0.4em] text-[10px] uppercase">
+            Technical Support Knowledge Base
+          </p>
+        </div>
 
-            {/* Заголовок */}
-            <div className="text-center mb-16 animate-in-up">
-              <h1 className="text-4xl md:text-6xl font-bold mb-4 tracking-tighter">ЧАСТО ЗАДАВАЕМЫЕ ВОПРОСЫ</h1>
-              <p className="text-lg text-white/50">Найдите ответы на все ваши вопросы о Reverse DLC</p>
+        {/* Сетка категорий */}
+        <div className="grid md:grid-cols-3 gap-8 mb-16">
+          {faqData.map((cat, idx) => (
+            <div 
+              key={idx}
+              className={`p-8 rounded-[2.5rem] border transition-all cursor-pointer ${activeTab === idx ? 'bg-white/5 border-blue-500/50 shadow-2xl' : 'bg-white/[0.02] border-white/5 hover:border-white/10'}`}
+              onClick={() => setActiveTab(idx)}
+            >
+              <cat.icon className={`w-10 h-10 mb-6 ${activeTab === idx ? 'text-blue-500' : 'text-white/20'}`} />
+              <h3 className="text-2xl font-black uppercase italic tracking-tighter">{cat.category}</h3>
+              <p className="text-white/20 text-xs mt-2 uppercase font-bold tracking-widest">{cat.questions.length} вопросов</p>
             </div>
+          ))}
+        </div>
 
-            {/* Список вопросов */}
-            <div className="space-y-4">
-              {faqs.map((faq, idx) => (
-                <FAQItem
-                  key={idx}
-                  question={faq.question}
-                  answer={faq.answer}
-                  isOpen={expandedIndex === idx}
-                  onToggle={() => setExpandedIndex(expandedIndex === idx ? null : idx)}
-                  delay={`delay-${(idx % 3 + 1) * 100}`}
-                />
+        {/* Выбранные вопросы */}
+        <div className="space-y-4">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.3 }}
+              className="grid gap-4"
+            >
+              {faqData[activeTab].questions.map((item, i) => (
+                <AccordionItem key={i} title={item.q} content={item.a} />
               ))}
-            </div>
-          </div>
-        </main>
-      </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </main>
     </div>
   );
 }
 
-function FAQItem({ question, answer, isOpen, onToggle, delay }: any) {
+function AccordionItem({ title, content }: { title: string, content: string }) {
+  const [isOpen, setIsOpen] = useState(false);
   return (
-    <div 
-      className={`glass-panel glow-hover p-0 overflow-hidden ${delay} animate-in-up 
-      bg-black/30 backdrop-blur-md border border-white/10 rounded-2xl transition-all duration-300
-      ${isOpen ? 'ring-1 ring-white/20 bg-black/50' : ''}`}
-    >
-      <button
-        onClick={onToggle}
-        className="w-full flex items-center justify-between p-6 transition-colors group"
+    <div className={`rounded-3xl border transition-all ${isOpen ? 'bg-white/[0.04] border-white/10' : 'bg-transparent border-white/5'}`}>
+      <button 
+        onClick={() => setIsOpen(!isOpen)}
+        className="w-full p-8 flex items-center justify-between text-left"
       >
-        <h3 className={`text-lg font-semibold text-left transition-colors ${isOpen ? 'text-white' : 'text-white/80 group-hover:text-white'}`}>
-          {question}
-        </h3>
-        <ChevronDown
-          className={`w-5 h-5 text-white/50 transition-transform duration-300 ${isOpen ? 'rotate-180 text-white' : ''}`}
-        />
+        <span className="text-lg font-bold text-white/80">{title}</span>
+        <ChevronDown className={`w-5 h-5 transition-transform ${isOpen ? 'rotate-180 text-blue-500' : 'text-white/10'}`} />
       </button>
-
-      {/* Анимация раскрытия */}
-      <div 
-        className={`transition-all duration-300 ease-in-out overflow-hidden ${isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}
-      >
-        <div className="px-6 pb-6 border-t border-white/10 pt-4">
-          <p className="text-white/60 leading-relaxed italic font-light">
-            {answer}
-          </p>
+      {isOpen && (
+        <div className="px-8 pb-8 text-white/40 font-medium italic animate-in-down">
+          <div className="h-[1px] w-full bg-white/5 mb-6" />
+          {content}
         </div>
-      </div>
+      )}
     </div>
   );
 }

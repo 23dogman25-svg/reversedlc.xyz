@@ -3,6 +3,7 @@ import { pgTable, text, varchar, timestamp, integer, boolean } from "drizzle-orm
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// --- ТАБЛИЦА ПОЛЬЗОВАТЕЛЕЙ ---
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
@@ -16,6 +17,7 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at", { mode: 'string' }).default(sql`now()`),
 });
 
+// --- ТАБЛИЦА ТАРИФНЫХ ПЛАНОВ ---
 export const plans = pgTable("plans", {
   id: varchar("id").primaryKey(),
   nameRu: text("name_ru").notNull(),
@@ -30,6 +32,7 @@ export const plans = pgTable("plans", {
   featuresEn: text("features_en").array(),
 });
 
+// --- ТАБЛИЦА ПРОМОКОДОВ ---
 export const promoCodes = pgTable("promo_codes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   code: text("code").notNull().unique(),
@@ -41,6 +44,7 @@ export const promoCodes = pgTable("promo_codes", {
   successfulPurchases: integer("successful_purchases").default(0),
 });
 
+// --- ТАБЛИЦА ЛОГОВ СИСТЕМЫ ---
 export const systemLogs = pgTable("system_logs", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   type: text("type").notNull(),
@@ -50,6 +54,7 @@ export const systemLogs = pgTable("system_logs", {
   timestamp: timestamp("timestamp").defaultNow(),
 });
 
+// --- ТАБЛИЦА КОНФИГОВ ПОЛЬЗОВАТЕЛЕЙ ---
 export const configs = pgTable("configs", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull(),
@@ -59,6 +64,7 @@ export const configs = pgTable("configs", {
   updatedAt: timestamp("updated_at", { mode: 'string' }).default(sql`now()`),
 });
 
+// --- ТАБЛИЦА ЛИЦЕНЗИОННЫХ КЛЮЧЕЙ ---
 export const keys = pgTable("license_keys", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   key: text("key").notNull().unique(),
@@ -70,6 +76,7 @@ export const keys = pgTable("license_keys", {
   createdAt: timestamp("created_at", { mode: 'string' }).default(sql`now()`),
 });
 
+// --- СХЕМЫ ВАЛИДАЦИИ (ZOD) ---
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   email: true,
@@ -86,6 +93,7 @@ export const insertKeySchema = createInsertSchema(keys).pick({
   durationDays: true,
 });
 
+// --- ТИПЫ ДЛЯ TYPESCRIPT ---
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type Plan = typeof plans.$inferSelect;

@@ -1,215 +1,95 @@
-@import "tailwindcss";
-@import "tw-animate-css";
+  /* 1. ВСЕ ИМПОРТЫ ТОЛЬКО В НАЧАЛЕ */
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+  @import "tailwindcss";
+  @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+  /* 2. НАСТРОЙКИ ТЕМЫ */
+  @custom-variant dark (&:is(.dark *));
 
-@theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-border: hsl(var(--border));
-  --color-primary-border: hsl(var(--primary-border));
-  --color-accent-border: hsl(var(--accent-border));
-  --color-card-border: hsl(var(--card-border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --color-chart-1: hsl(var(--chart-1));
-  --color-chart-2: hsl(var(--chart-2));
-  --color-chart-3: hsl(var(--chart-3));
-  --color-chart-4: hsl(var(--chart-4));
-  --color-chart-5: hsl(var(--chart-5));
-  --color-sidebar: hsl(var(--sidebar));
-  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
-  --color-sidebar-primary: hsl(var(--sidebar-primary));
-  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
-  --color-sidebar-accent: hsl(var(--sidebar-accent));
-  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
-  --color-sidebar-border: hsl(var(--sidebar-border));
-  --color-sidebar-ring: hsl(var(--sidebar-ring));
-
-  --color-sidebar-primary-border: var(--sidebar-primary-border);
-  --color-sidebar-accent-border: var(--sidebar-accent-border);
-  --color-primary-border: var(--primary-border);
-  --color-secondary-border: var(--secondary-border);
-  --color-muted-border: var(--muted-border);
-  --color-accent-border: var(--accent-border);
-  --color-destructive-border: var(--destructive-border);
-}
-
-/* CUSTOM FONTS IMPORT */
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
-
-:root {
-  --button-outline: rgba(255, 255, 255, 0.1);
-  --badge-outline: rgba(255, 255, 255, 0.05);
-  --opaque-button-border-intensity: -8;
-  --elevate-1: rgba(255, 255, 255, 0.05);
-  --elevate-2: rgba(255, 255, 255, 0.1);
-
-  /* Glassmorphism colors - Reverse DLC Theme */
-  --background: 0 0% 0%;
-  --foreground: 0 0% 100%;
-  --border: 0 0% 20%;
-  --card: 0 0% 8%; /* Darker for better contrast with glass */
-  --card-foreground: 0 0% 98%;
-  --card-border: 0 0% 25%;
-  --popover: 0 0% 8%;
-  --popover-foreground: 0 0% 98%;
-  --primary: 0 0% 100%;
-  --primary-foreground: 0 0% 0%;
-  --secondary: 0 0% 20%;
-  --secondary-foreground: 0 0% 100%;
-  --muted: 0 0% 35%;
-  --muted-foreground: 0 0% 75%;
-  --accent: 0 0% 90%;
-  --accent-foreground: 0 0% 10%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 100%;
-  --input: 0 0% 20%;
-  --ring: 0 0% 100%;
-
-  --font-sans: 'Montserrat', 'Inter', sans-serif; /* Switching to Montserrat as primary for that custom feel */
-  --radius: 2rem; /* More rounded corners like the reference */
-}
-
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply font-sans antialiased bg-black text-foreground min-h-screen overflow-x-hidden;
-    /* Custom Background from User */
-    background-image: url('/img/background.png');
-    background-repeat: no-repeat;
-    background-position: center top;
-    background-size: cover;
-    background-attachment: fixed;
-  }
-  
-  /* Reset scrollbar */
-  ::-webkit-scrollbar {
-    width: 6px;
-    background: #000;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #333;
-    border-radius: 10px;
-  }
-}
-
-/* CUSTOM GLASSMORPHISM UTILITIES - Matching Reference CSS */
-@layer components {
-  .glass-panel {
-    @apply relative overflow-hidden backdrop-blur-2xl;
-    background: rgba(20, 20, 20, 0.25);
-    border-radius: 35px;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  @theme inline {
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+    --color-background: hsl(var(--background));
+    --color-foreground: hsl(var(--foreground));
+    --color-card: hsl(var(--card));
+    --color-card-foreground: hsl(var(--card-foreground));
+    --color-primary: hsl(var(--primary));
+    --color-primary-foreground: hsl(var(--primary-foreground));
+    --color-secondary: hsl(var(--secondary));
+    --color-border: hsl(var(--border));
+    --color-input: hsl(var(--input));
+    --color-ring: hsl(var(--ring));
   }
 
-  /* The signature gradient border effect */
-  .glass-panel::before {
-    content: "";
-    @apply absolute inset-0 pointer-events-none rounded-[35px] p-[1px];
-    background: linear-gradient(149deg, 
-      rgba(255,255,255,1) -10%, 
-      rgba(255,255,255,1) -60%, 
-      rgba(255,255,255,0.06) 20%, 
-      rgba(255,255,255,0.06) 80%, 
-      rgba(255,255,255,1) 130%, 
-      rgba(255,255,255,1) 100%
-    );
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
+  :root {
+    --button-outline: rgba(255, 255, 255, 0.1);
+    --badge-outline: rgba(255, 255, 255, 0.05);
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+    --border: 0 0% 15%;
+    --card: 0 0% 5%;
+    --primary: 217 91% 60%; /* Blue */
+
+    --font-sans: 'Montserrat', 'Inter', sans-serif;
+    --radius: 1.5rem;
   }
 
-  .glass-button {
-    @apply relative flex items-center justify-center gap-2 px-6 py-3 rounded-full 
-           bg-white/5 hover:bg-white/10 text-white transition-all duration-300
-           backdrop-blur-xl border border-white/10 hover:scale-[1.02] active:scale-[0.98];
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  /* 3. БАЗОВЫЕ СТИЛИ И КУРСОР */
+  @layer base {
+    * {
+      @apply border-border;
+      cursor: none !important; /* Убираем системную мышь */
+    }
+
+    body {
+      @apply font-sans antialiased bg-black text-foreground min-h-screen overflow-x-hidden;
+      background-image: url('/img/background.png');
+      background-size: cover;
+      background-attachment: fixed;
+      /* Убираем лишние тяжелые фильтры для плавности */
+    }
+
+    /* Скроллбар */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb {
+      background: #2563eb;
+      border-radius: 10px;
+    }
   }
-  
-  .glass-button::before {
-     content: "";
-     @apply absolute inset-0 rounded-full pointer-events-none p-[1px];
-     background: linear-gradient(149deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0.5) 100%);
-     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-     -webkit-mask-composite: xor;
-     mask-composite: exclude;
-     opacity: 0.5;
+
+  /* 4. КОМПОНЕНТЫ (Glassmorphism) */
+  @layer components {
+    .glass-panel {
+      @apply relative overflow-hidden backdrop-blur-md bg-white/[0.02] border border-white/5;
+      border-radius: 2rem;
+    }
+
+    .glass-button {
+      @apply relative flex items-center justify-center gap-2 px-8 py-4 rounded-2xl 
+             bg-white/5 hover:bg-blue-600 text-white transition-all duration-300
+             border border-white/10 active:scale-95 font-bold uppercase tracking-widest text-[10px];
+    }
+
+    .glass-input {
+      @apply w-full px-6 py-5 rounded-2xl bg-black/50 border border-white/10 
+             text-white placeholder:text-white/20 focus:outline-none focus:border-blue-500/50
+             transition-all backdrop-blur-sm;
+    }
   }
 
-  .glass-input {
-    @apply w-full px-5 py-4 rounded-full bg-black/30 border border-white/10 
-           text-white placeholder:text-white/40 focus:outline-none focus:border-white/30
-           focus:bg-black/40 transition-all backdrop-blur-md;
+  /* 5. АНИМАЦИИ (Облегченные) */
+  .animate-in-up {
+    animation: fadeInUp 0.5s ease-out forwards;
   }
-  
-  .nav-link {
-    @apply text-white/70 hover:text-white transition-colors duration-200 text-sm font-medium tracking-wide;
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
   }
-}
 
-/* Animations matching the reference */
-.animate-in-up {
-  animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  opacity: 0;
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
+  .page-exit-active {
+    filter: blur(8px);
+    transition: filter 0.3s ease;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Clean Hover Effects */
-.glow-hover {
-  @apply transition-all duration-300 ease-out;
-}
-
-.glow-hover:hover {
-  @apply backdrop-blur-md;
-  background: rgba(30, 30, 30, 0.15) !important;
-  border-color: rgba(255,255,255,0.15) !important;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.08);
-  transform: translateY(-2px);
-}
-
-.data-item-hover {
-  @apply transition-all duration-300 cursor-pointer;
-}
-
-.data-item-hover:hover {
-  @apply backdrop-blur-md;
-  background: rgba(30, 30, 30, 0.35) !important;
-  border-color: rgba(255,255,255,0.12) !important;
-  box-shadow: 0 8px 32px rgba(255,255,255,0.08), inset 0 1px 0 rgba(255,255,255,0.08);
-  transform: translateY(-2px);
-}
-
-.delay-100 { animation-delay: 100ms; }
-.delay-200 { animation-delay: 200ms; }
-.delay-300 { animation-delay: 300ms; }
