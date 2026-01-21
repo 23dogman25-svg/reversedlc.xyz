@@ -1,7 +1,7 @@
 import Header from "@/components/Header";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { Shield, Users, Key, Trash2, Tag, Database, Plus, Search, CheckCircle } from "lucide-react";
+import { Shield, Users, Key, Trash2, Tag, Database, Plus, Search, CheckCircle, Edit } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -10,8 +10,9 @@ export default function Admin() {
   const [keys, setKeys] = useState<any[]>([]);
   const [promos, setPromos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editData, setEditData] = useState<any>({});
 
-  // Поля для генерации ключей - исправлено под твою БД
   const [genData, setGenData] = useState({ planId: '30days', durationDays: 30, count: 1 });
 
   const { toast } = useToast();
@@ -42,7 +43,6 @@ export default function Admin() {
 
   const generateKeys = async () => {
     try {
-      // КЛЮЧЕВОЙ ФИКС: Отправляем durationDays как durationDays, а count как count
       const response = await fetch('/api/admin/keys/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -62,12 +62,27 @@ export default function Admin() {
     } catch (e) { console.error(e); }
   };
 
+  const handleUpdateUser = async (id: string) => {
+    try {
+      const response = await fetch(`/api/admin/users/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editData)
+      });
+      if (response.ok) {
+        toast({ title: "Успех", description: "Данные обновлены" });
+        setEditingId(null);
+        loadData();
+      }
+    } catch (e) { console.error(e); }
+  };
+
   if (loading) return null;
 
   return (
     <div className="min-h-screen w-full flex flex-col bg-[#050505]">
       <Header />
-      <main className="flex-1 p-4 pt-32 pb-20 flex flex-col items-center">
+      <main className="relative z-10 flex-1 p-4 pt-32 pb-20 flex flex-col items-center">
         <div className="w-full max-w-7xl space-y-8 animate-in-up">
 
           <div className="flex items-center gap-6 mb-4">
@@ -75,7 +90,7 @@ export default function Admin() {
                 <Shield className="w-10 h-10 text-red-600" />
              </div>
              <div>
-                <h1 className="text-4xl font-black uppercase tracking-tighter">System Control</h1>
+                <h1 className="text-4xl font-black uppercase italic tracking-tighter">System Control</h1>
                 <p className="text-white/20 text-[10px] font-black uppercase tracking-[0.3em]">Управление инфраструктурой DLC</p>
              </div>
           </div>
@@ -94,7 +109,7 @@ export default function Admin() {
             </TabsList>
 
             <TabsContent value="users">
-              <div className="glass-panel p-10">
+              <div className="glass-panel p-10 overflow-x-auto">
                 <table className="w-full text-left">
                   <thead className="text-white/20 uppercase text-[10px] font-black border-b border-white/5">
                     <tr>
@@ -110,9 +125,54 @@ export default function Admin() {
                       <tr key={u.id} className="border-b border-white/[0.02] text-sm hover:bg-white/[0.01]">
                         <td className="py-5 font-bold">{u.username}</td>
                         <td className="py-5 text-white/40">{u.email}</td>
-                        <td className="py-5"><span className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-[10px] uppercase font-black">{u.role}</span></td>
-                        <td className="py-5 text-purple-400 font-bold">{u.subscription}</td>
-                        <td className="py-5 text-right"><button className="p-2 hover:text-red-500 transition-colors"><Trash2 className="w-4 h-4"/></button></td>
+                        <td className="py-5">
+                          {editingId === u.id ? (
+                            <select 
+                              className="bg-black border border-white/10 rounded-lg px-2 py-1 text-[10px] uppercase font-black outline-none"
+                              value={editData.role || u.role}
+                              onChange={e => setEditData({...editData, role: e.target.value})}
+                            >
+                              <option value="user">User</option>
+                              <option value="moderator">Moderator</option>
+                              <option value="support">Support</option>
+                              <option value="youtuber">Youtuber</option>
+                              <option value="admin">Admin</option>
+                            </select>
+                          ) : (
+                            <span className={`px-3 py-1 border rounded-lg text-[10px] uppercase font-black ${
+                              u.role === 'admin' ? 'bg-red-600/10 text-red-600 border-red-600/20' :
+                              u.role === 'moderator' ? 'bg-orange-600/10 text-orange-600 border-orange-600/20' :
+                              u.role === 'support' ? 'bg-green-600/10 text-green-600 border-green-600/20' :
+                              'bg-white/5 border-white/10'
+                            }`}>
+                              {u.role}
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-5">
+                          {editingId === u.id ? (
+                            <select 
+                              className="bg-black border border-white/10 rounded-lg px-2 py-1 text-[10px] uppercase font-black outline-none"
+                              value={editData.subscription || u.subscription}
+                              onChange={e => setEditData({...editData, subscription: e.target.value})}
+                            >
+                              <option value="none">None</option>
+                              <option value="30days">30 Days</option>
+                              <option value="180days">180 Days</option>
+                              <option value="lifetime">Lifetime</option>
+                            </select>
+                          ) : (
+                            <span className="text-purple-400 font-bold">{u.subscription}</span>
+                          )}
+                        </td>
+                        <td className="py-5 text-right flex items-center justify-end gap-2">
+                          {editingId === u.id ? (
+                            <button onClick={() => handleUpdateUser(u.id)} className="p-2 text-green-500"><CheckCircle className="w-4 h-4"/></button>
+                          ) : (
+                            <button onClick={() => {setEditingId(u.id); setEditData(u);}} className="p-2 text-white/20 hover:text-white transition-colors"><Edit className="w-4 h-4"/></button>
+                          )}
+                          <button className="p-2 text-white/20 hover:text-red-500 transition-colors"><Trash2 className="w-4 h-4"/></button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
