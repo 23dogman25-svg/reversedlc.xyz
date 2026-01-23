@@ -226,9 +226,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.updateUser(userId, { subscription: licenseKey.planId, subscriptionEnd: newEnd.toISOString() });
       await storage.updateKey(licenseKey.id, { isUsed: true, usedBy: userId, usedAt: new Date().toISOString() });
 
-      return res.json({ message: "Activated", subscriptionEnd: newEnd.toISOString() });
+      return res.json({ message: "Activated", subscription: licenseKey.planId, subscriptionEnd: newEnd.toISOString() });
     } catch (error) {
       return res.status(500).json({ error: "Activation failed" });
+    }
+  });
+
+  // --- API ДЛЯ ЛОАДЕРА (PYTHON/C++) ---
+  app.post("/api/loader/check", async (req: any, res: any) => {
+    try {
+      const { username, password, hwid } = req.body;
+      if (!username || !password || !hwid) {
+        return res.status(400).json({ status: "error", message: "Missing fields" });
+      }
+
+      const user = await storage.getUserByUsername(username);
+      if (!user) return res.status(404).json({ status: "error", message: "User not found" });
+
+      const match = await bcrypt.compare(password, user.password);
+      if (!match) return res.status(401).json({ status: "error", message: "Invalid password" });
+
+      if (user.hwid && user.hwid !== hwid) {
+        return res.status(403).json({ status: "error", message: "HWID mismatch" });
+      }
+
+      if (!user.hwid) {
+        await storage.updateUser(user.id, { hwid });
+      }
+
+      const now = new Date();
+      const subEnd = user.subscriptionEnd ? new Date(user.subscriptionEnd) : null;
+
+      if (!subEnd || subEnd < now) {
+        return res.status(402).json({ status: "error", message: "No active subscription" });
+      }
+
+      return res.json({ 
+        status: "success", 
+        expires: user.subscriptionEnd,
+        role: user.role
+      });
+    } catch (error) {
+      return res.status(500).json({ status: "error", message: "Server error" });
     }
   });
 
