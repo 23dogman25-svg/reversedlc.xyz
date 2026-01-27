@@ -14,6 +14,8 @@ export const users = pgTable("users", {
   subscriptionEnd: timestamp("subscription_end", { mode: 'string' }),
   hwid: text("hwid"),
   isBlocked: boolean("is_blocked").default(false),
+  lastFreezeDate: timestamp("last_freeze_date", { mode: 'string' }),
+  isFrozen: boolean("is_frozen").default(false),
   createdAt: timestamp("created_at", { mode: 'string' }).default(sql`now()`),
 });
 

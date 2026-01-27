@@ -60,6 +60,10 @@ export interface IStorage {
   createLog(log: any): Promise<SystemLog>;
   getLogs(filters: any): Promise<SystemLog[]>;
 
+  // Sub Management
+  freezeSubscription(userId: string): Promise<{ success: boolean, message: string }>;
+  unfreezeSubscription(userId: string): Promise<{ success: boolean, message: string }>;
+
   getConfigsByUserId(userId: string): Promise<Config[]>;
   createConfig(userId: string, config: InsertConfig): Promise<Config>;
   deleteConfig(id: string, userId: string): Promise<boolean>;
@@ -237,6 +241,31 @@ export class PostgresStorage implements IStorage {
       query = query.where(eq(systemLogs.type, filters.type));
     }
     return await query.orderBy(desc(systemLogs.timestamp));
+  }
+
+  async freezeSubscription(userId: string): Promise<{ success: boolean, message: string }> {
+    const user = await this.getUser(userId);
+    if (!user || !user.subscriptionEnd || user.subscription === 'none') {
+      return { success: false, message: "Нет активной подписки" };
+    }
+    if (user.isFrozen) return { success: false, message: "Подписка уже заморожена" };
+
+    const now = new Date();
+    if (user.lastFreezeDate) {
+      const lastFreeze = new Date(user.lastFreezeDate);
+      const diffDays = Math.ceil((now.getTime() - lastFreeze.getTime()) / (1000 * 60 * 60 * 24));
+      if (diffDays < 30) return { success: false, message: `Заморозка доступна через ${30 - diffDays} дн.` };
+    }
+
+    await db.update(users).set({ isFrozen: true, lastFreezeDate: now.toISOString() }).where(eq(users.id, userId));
+    return { success: true, message: "Подписка заморожена" };
+  }
+
+  async unfreezeSubscription(userId: string): Promise<{ success: boolean, message: string }> {
+    const user = await this.getUser(userId);
+    if (!user || !user.isFrozen) return { success: false, message: "Подписка не заморожена" };
+    await db.update(users).set({ isFrozen: false }).where(eq(users.id, userId));
+    return { success: true, message: "Подписка разморожена" };
   }
 }
 
