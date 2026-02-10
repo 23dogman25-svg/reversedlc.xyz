@@ -2,6 +2,7 @@
   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
   @import "tailwindcss";
   @import "tw-animate-css";
+  /* @import "./design-system.css"; */
 
   /* 2. НАСТРОЙКИ ТЕМЫ */
   @custom-variant dark (&:is(.dark *));
