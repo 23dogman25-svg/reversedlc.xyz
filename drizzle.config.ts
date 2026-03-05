@@ -1,14 +1,13 @@
-import { defineConfig } from "drizzle-kit";
+import type { Config } from "drizzle-kit";
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL, ensure the database is provisioned");
-}
-
-export default defineConfig({
-  out: "./migrations",
-  schema: "./shared/schema.ts",
-  dialect: "postgresql",
+export default {
+  schema: "./client/src/shared/schema.ts", // путь к твоей схеме
+  out: "./drizzle",
+  driver: "pg",
   dbCredentials: {
-    url: process.env.DATABASE_URL,
+    connectionString:
+      "postgresql://neondb_owner:npg_Erfm9Hn3LCyx@ep-calm-rain-ai7a7q2z-pooler.c-4.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require",
   },
-});
+  verbose: true,
+  strict: true,
+} satisfies Config;
