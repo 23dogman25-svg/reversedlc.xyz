@@ -106,7 +106,16 @@ export class PostgresStorage implements IStorage {
   }
 
   async getAllUsers(): Promise<User[]> {
-    return await db.select().from(users);
+    return await db.select().from(users).orderBy(users.username);
+  }
+
+  async updateUserRole(userId: string, role: string): Promise<User | undefined> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({ role })
+      .where(eq(users.id, userId))
+      .returning();
+    return updatedUser;
   }
 
   async getConfigsByUserId(userId: string): Promise<Config[]> {

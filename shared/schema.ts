@@ -9,7 +9,7 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(),
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
-  role: text("role").notNull().default("user"),
+  role: text("role").notNull().default("user"), // user, moderator, support, youtuber, admin, owner, deputy_owner
   subscription: text("subscription").notNull().default("none"),
   subscriptionEnd: timestamp("subscription_end", { mode: 'string' }),
   hwid: text("hwid"),

@@ -20,7 +20,7 @@ export default function Admin() {
 
   useEffect(() => {
     const userData = localStorage.getItem('currentUser');
-    if (!userData || JSON.parse(userData).role !== 'admin') {
+    if (!userData || !['admin', 'owner', 'deputy_owner'].includes(JSON.parse(userData).role)) {
       setLocation('/profile');
       return;
     }
@@ -127,19 +127,35 @@ export default function Admin() {
                         <td className="py-5 text-white/40">{u.email}</td>
                         <td className="py-5">
                           {editingId === u.id ? (
-                            <select 
-                              className="bg-black border border-white/10 rounded-lg px-2 py-1 text-[10px] uppercase font-black outline-none"
-                              value={editData.role || u.role}
-                              onChange={e => setEditData({...editData, role: e.target.value})}
-                            >
-                              <option value="user">User</option>
-                              <option value="moderator">Moderator</option>
-                              <option value="support">Support</option>
-                              <option value="youtuber">Youtuber</option>
-                              <option value="admin">Admin</option>
-                            </select>
+                            <div className="flex flex-col gap-2">
+                              <select 
+                                className="bg-black border border-white/10 rounded-lg px-2 py-1 text-[10px] uppercase font-black outline-none"
+                                value={editData.role || u.role}
+                                onChange={e => setEditData({...editData, role: e.target.value})}
+                              >
+                                <option value="user">User</option>
+                                <option value="moderator">Moderator</option>
+                                <option value="support">Support</option>
+                                <option value="youtuber">Youtuber</option>
+                                <option value="admin">Admin</option>
+                                <option value="deputy_owner">Зам. Владельца</option>
+                                <option value="owner">Владелец</option>
+                              </select>
+                              <select 
+                                className="bg-black border border-white/10 rounded-lg px-2 py-1 text-[10px] uppercase font-black outline-none"
+                                value={editData.subscription || u.subscription}
+                                onChange={e => setEditData({...editData, subscription: e.target.value})}
+                              >
+                                <option value="none">None</option>
+                                <option value="30days">30 Days</option>
+                                <option value="180days">180 Days</option>
+                                <option value="lifetime">Lifetime</option>
+                              </select>
+                            </div>
                           ) : (
                             <span className={`px-3 py-1 border rounded-lg text-[10px] uppercase font-black ${
+                              u.role === 'owner' ? 'bg-purple-600/20 text-purple-500 border-purple-500/30' :
+                              u.role === 'deputy_owner' ? 'bg-blue-600/20 text-blue-500 border-blue-500/30' :
                               u.role === 'admin' ? 'bg-red-600/10 text-red-600 border-red-600/20' :
                               u.role === 'moderator' ? 'bg-orange-600/10 text-orange-600 border-orange-600/20' :
                               u.role === 'support' ? 'bg-green-600/10 text-green-600 border-green-600/20' :

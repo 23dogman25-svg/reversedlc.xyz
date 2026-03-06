@@ -2,14 +2,25 @@ import type { Express } from "express";
 import { storage } from "./storage";
 
 export function registerAdminRoutes(app: Express) {
-  // Проверка на админа (хелпер внутри)
-  const isAdmin = async (req: any, res: any, next: any) => {
-    const userId = req.session?.userId;
-    if (!userId) return res.status(401).json({ error: "Not authenticated" });
-    const user = await storage.getUser(userId);
-    if (!user || user.role !== "admin") return res.status(403).json({ error: "Forbidden" });
-    next();
-  };
+// Helper to check if user has admin-level access (admin, owner, deputy_owner)
+const isAdmin = async (req: any, res: any, next: any) => {
+  const userId = req.session?.userId;
+  if (!userId) return res.status(401).json({ error: "Not authenticated" });
+  const user = await storage.getUser(userId);
+  if (!user || !['admin', 'owner', 'deputy_owner'].includes(user.role)) {
+    return res.status(403).json({ error: "Forbidden" });
+  }
+  next();
+};
+
+// Helper to check if user has owner access
+const isOwner = async (req: any, res: any, next: any) => {
+  const userId = req.session?.userId;
+  if (!userId) return res.status(401).json({ error: "Not authenticated" });
+  const user = await storage.getUser(userId);
+  if (!user || user.role !== "owner") return res.status(403).json({ error: "Forbidden" });
+  next();
+};
 
   // 1. Получить всех пользователей
   app.get("/api/admin/users", isAdmin, async (req: any, res: any) => {

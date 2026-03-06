@@ -91,12 +91,16 @@ export default function Profile() {
                   {userData?.username}
                 </h1>
                 <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border ${
+                  userData?.role === 'owner' ? 'bg-purple-600/20 text-purple-500 border-purple-500/30' :
+                  userData?.role === 'deputy_owner' ? 'bg-blue-600/20 text-blue-500 border-blue-500/30' :
                   userData?.role === 'admin' ? 'bg-red-600/10 text-red-600 border-red-600/20' :
                   userData?.role === 'moderator' ? 'bg-orange-600/10 text-orange-600 border-orange-600/20' :
                   userData?.role === 'support' ? 'bg-green-600/10 text-green-600 border-green-600/20' :
                   'bg-white/5 text-white/40 border-white/10'
                 }`}>
-                  {userData?.role}
+                  {userData?.role === 'owner' ? 'Владелец' : 
+                   userData?.role === 'deputy_owner' ? 'Зам. Владельца' : 
+                   userData?.role}
                 </span>
               </div>
               <p className="text-white/30 text-xs font-medium">{userData?.email}</p>
