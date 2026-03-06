@@ -172,6 +172,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return res.json({ user });
   });
 
+  // Обновление аватарки
+  app.patch("/api/user/avatar", async (req: any, res: any) => {
+    const userId = req.session?.userId;
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    const { avatarUrl } = req.body;
+    if (typeof avatarUrl !== 'string') return res.status(400).json({ error: "Invalid avatar URL" });
+    
+    try {
+      const updated = await storage.updateUser(userId, { avatarUrl });
+      return res.json({ user: updated });
+    } catch (e) {
+      return res.status(500).json({ error: "Failed to update avatar" });
+    }
+  });
+
   // Выход
   app.post("/api/auth/logout", (req: any, res: any) => {
     req.session?.destroy(() => res.json({ message: "Logged out" }));

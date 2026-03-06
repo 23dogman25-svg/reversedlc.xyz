@@ -79,10 +79,31 @@ export default function Profile() {
           
           {/* USER HERO */}
           <div className="flex flex-col md:flex-row items-center gap-8 bg-white/[0.02] border border-white/5 p-10 rounded-[3rem] backdrop-blur-3xl">
-            <div className="relative group">
+            <div className="relative group cursor-pointer" onClick={() => {
+              const url = prompt("Введите URL изображения для аватарки:", userData?.avatarUrl || "");
+              if (url !== null) {
+                fetch("/api/user/avatar", {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ avatarUrl: url })
+                }).then(res => {
+                  if (res.ok) {
+                    toast({ title: "Успех!", description: "Аватарка обновлена" });
+                    loadUser();
+                  }
+                });
+              }
+            }}>
               <div className="absolute -inset-4 bg-purple-600/20 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-              <div className="w-32 h-32 bg-gradient-to-br from-purple-600 to-blue-600 rounded-full flex items-center justify-center border-4 border-white/10 relative z-10">
-                <User className="w-16 h-16 text-white" />
+              <div className="w-32 h-32 bg-gradient-to-br from-purple-600 to-blue-600 rounded-full flex items-center justify-center border-4 border-white/10 relative z-10 overflow-hidden">
+                {userData?.avatarUrl ? (
+                  <img src={userData.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                ) : (
+                  <User className="w-16 h-16 text-white" />
+                )}
+                <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="text-[10px] font-black text-white uppercase">Изменить</span>
+                </div>
               </div>
             </div>
             <div className="text-center md:text-left">
