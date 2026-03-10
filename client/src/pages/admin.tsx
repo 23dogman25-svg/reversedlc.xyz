@@ -134,10 +134,10 @@ export default function Admin() {
                                 onChange={e => setEditData({...editData, role: e.target.value})}
                               >
                                 <option value="user">User</option>
-                                <option value="moderator">Moderator</option>
-                                <option value="support">Support</option>
-                                <option value="youtuber">Youtuber</option>
-                                <option value="admin">Admin</option>
+                                <option value="moderator">Модератор</option>
+                                <option value="support">Поддержка</option>
+                                <option value="youtuber">Ютубер</option>
+                                <option value="admin">Админ</option>
                                 <option value="deputy_owner">Зам. Владельца</option>
                                 <option value="owner">Владелец</option>
                               </select>
@@ -147,9 +147,9 @@ export default function Admin() {
                                 onChange={e => setEditData({...editData, subscription: e.target.value})}
                               >
                                 <option value="none">None</option>
-                                <option value="30days">30 Days</option>
-                                <option value="180days">180 Days</option>
-                                <option value="lifetime">Lifetime</option>
+                                <option value="30days">30 Дней</option>
+                                <option value="180days">180 Дней</option>
+                                <option value="lifetime">Навсегда</option>
                               </select>
                             </div>
                           ) : (
@@ -173,9 +173,9 @@ export default function Admin() {
                               onChange={e => setEditData({...editData, subscription: e.target.value})}
                             >
                               <option value="none">None</option>
-                              <option value="30days">30 Days</option>
-                              <option value="180days">180 Days</option>
-                              <option value="lifetime">Lifetime</option>
+                              <option value="30days">30 Дней</option>
+                              <option value="180days">180 Дней</option>
+                              <option value="lifetime">Навсегда</option>
                             </select>
                           ) : (
                             <span className="text-purple-400 font-bold">{u.subscription}</span>
@@ -210,7 +210,7 @@ export default function Admin() {
                       >
                         <option value="30days">30 Дней</option>
                         <option value="180days">180 Дней</option>
-                        <option value="lifetime">Lifetime</option>
+                        <option value="lifetime">Навсегда</option>
                       </select>
                     </div>
                     <div className="space-y-2">
