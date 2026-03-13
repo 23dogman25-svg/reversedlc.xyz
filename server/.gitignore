@@ -1,0 +1,5 @@
+# Игнорируем зависимости, сборку и секреты
+node_modules
+dist
+.env
+drizzle

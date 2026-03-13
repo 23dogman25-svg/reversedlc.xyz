@@ -55,14 +55,23 @@ export default function Landing() {
   const [duration, setDuration] = useState(0);
   const [audioError, setAudioError] = useState(false);
 
-  // --- Состояние для кастомного курсора ---
-  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
+  // --- Refs для курсора (Оптимизация: отказ от State для движения мыши) ---
+  const cursorRef = useRef<HTMLDivElement>(null);
+  const cursorDotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // 1. Скролл и Курсор
     const handleScroll = () => setScrolled(window.scrollY > 50);
-    const moveCursor = (e: MouseEvent) =>
-      setCursorPos({ x: e.clientX, y: e.clientY });
+    
+    // Оптимизация: Используем requestAnimationFrame или прямой доступ к DOM
+    const moveCursor = (e: MouseEvent) => {
+      if (cursorRef.current) {
+        cursorRef.current.style.transform = `translate3d(${e.clientX - 12}px, ${e.clientY - 12}px, 0)`;
+      }
+      if (cursorDotRef.current) {
+        cursorDotRef.current.style.transform = `translate3d(${e.clientX - 2}px, ${e.clientY - 2}px, 0)`;
+      }
+    };
 
     window.addEventListener("scroll", handleScroll);
     window.addEventListener("mousemove", moveCursor);
@@ -85,32 +94,14 @@ export default function Landing() {
     window.addEventListener("keydown", preventDevTools);
     window.addEventListener("contextmenu", preventContextMenu);
 
-    // 3. АНТИ-ДЕБАГГЕР (Зацикливание при попытке взлома кода)
-    const intervalId = setInterval(() => {
-      (function () {
-        (function a() {
-          try {
-            (function b(i) {
-              if (("" + i / i).length !== 1 || i % 20 === 0) {
-                (function () {}).constructor("debugger")();
-              } else {
-                debugger;
-              }
-              b(++i);
-            })(0);
-          } catch (e) {
-            setTimeout(a, 50);
-          }
-        })();
-      })();
-    }, 1000);
+    // 3. АНТИ-ДЕБАГГЕР УДАЛЕН ДЛЯ ОПТИМИЗАЦИИ
+    // Агрессивные циклы debugger вызывают сильные лаги UI.
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("mousemove", moveCursor);
       window.removeEventListener("keydown", preventDevTools);
       window.removeEventListener("contextmenu", preventContextMenu);
-      clearInterval(intervalId);
     };
   }, []);
 
@@ -176,12 +167,14 @@ export default function Landing() {
     <div className="min-h-screen w-full bg-[#030303] text-white selection:bg-white selection:text-black font-sans overflow-x-hidden relative select-none">
       {/* ПРИЦЕЛ КУРСОР */}
       <div
-        className="fixed w-6 h-6 border border-white/30 rounded-full pointer-events-none z-[9999] transition-transform duration-75 mix-blend-difference hidden md:block"
-        style={{ left: cursorPos.x - 12, top: cursorPos.y - 12 }}
+        ref={cursorRef}
+        className="fixed top-0 left-0 w-6 h-6 border border-white/30 rounded-full pointer-events-none z-[9999] transition-transform duration-75 ease-out mix-blend-difference hidden md:block will-change-transform"
+        style={{ transform: 'translate3d(-100px, -100px, 0)' }} // Спрятать до первого движения
       />
       <div
-        className="fixed w-1 h-1 bg-blue-500 rounded-full pointer-events-none z-[9999] hidden md:block shadow-[0_0_10px_#3b82f6]"
-        style={{ left: cursorPos.x - 2, top: cursorPos.y - 2 }}
+        ref={cursorDotRef}
+        className="fixed top-0 left-0 w-1 h-1 bg-blue-500 rounded-full pointer-events-none z-[9999] hidden md:block shadow-[0_0_10px_#3b82f6] will-change-transform"
+        style={{ transform: 'translate3d(-100px, -100px, 0)' }}
       />
 
       <audio

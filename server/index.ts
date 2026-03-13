@@ -1,7 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
-import { Pool } from "pg";
+import { pool as pgPool } from "../index"; // 1. Импортируем готовый пул из корневого index.ts
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
@@ -14,10 +14,6 @@ declare module "http" {
     rawBody: unknown;
   }
 }
-
-const pgPool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-});
 
 const PgSession = connectPg(session);
 
@@ -43,6 +39,9 @@ app.use(
 );
 
 app.use(express.urlencoded({ extended: false }));
+
+// Сервируем загруженные файлы (для аватарок)
+app.use('/uploads', express.static('uploads'));
 
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
@@ -111,7 +110,6 @@ app.use((req, res, next) => {
     {
       port,
       host: "0.0.0.0",
-      reusePort: true,
     },
     () => {
       log(`serving on port ${port}`);

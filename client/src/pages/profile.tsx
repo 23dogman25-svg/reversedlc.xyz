@@ -33,7 +33,7 @@ export default function Profile() {
     if (!activationKey) return;
     setIsActivating(true);
     try {
-      const res = await fetch("/api/auth/activate", {
+      const res = await fetch("/api/keys/activate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ key: activationKey.toUpperCase() })
@@ -55,13 +55,13 @@ export default function Profile() {
   const handleFreeze = async (action: 'freeze' | 'unfreeze') => {
     setIsFreezing(true);
     try {
-      const res = await fetch(`/api/subscription/${action}`, { method: "POST" });
+      const res = await fetch(`/api/user/${action}`, { method: "POST" });
       const data = await res.json();
       if (res.ok) {
         toast({ title: "Успех!", description: data.message });
         loadUser();
       } else {
-        toast({ title: "Ошибка", description: data.error, variant: "destructive" });
+        toast({ title: "Ошибка", description: data.message || "Произошла ошибка", variant: "destructive" });
       }
     } catch (e) {
       toast({ title: "Ошибка", description: "Ошибка сервера", variant: "destructive" });
